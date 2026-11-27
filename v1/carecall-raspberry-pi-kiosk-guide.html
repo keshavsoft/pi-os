@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Complete Raspberry Pi OS and CareCall TV kiosk installation guide for Windows users.">
+<title>CareCall TV Kiosk — Raspberry Pi Installation Guide</title>
+<style>
+:root{--bg:#f4f7fb;--paper:#fff;--ink:#172235;--muted:#617086;--line:#dce4ee;--blue:#1769aa;--blue2:#eaf4ff;--green:#137547;--greenbg:#eaf8f0;--amber:#8a5700;--amberbg:#fff5df;--red:#a12a2a;--redbg:#fff0f0;--code:#111827;--shadow:0 12px 32px #23364d12}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:linear-gradient(125deg,#10243d,#145a91);color:white;padding:52px max(22px,calc((100% - 1120px)/2)) 42px}
+header .eyebrow{letter-spacing:.13em;text-transform:uppercase;font-size:.78rem;font-weight:700;color:#b8d9f5}
+h1{font-size:clamp(2rem,5vw,3.2rem);line-height:1.12;margin:.55rem 0 1rem}
+header p{max-width:780px;color:#e0edf8;font-size:1.08rem;margin:0}
+main{max-width:1120px;margin:28px auto;padding:0 20px;display:grid;grid-template-columns:260px minmax(0,1fr);gap:24px}
+nav,.panel,.step{background:var(--paper);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
+nav{padding:18px;height:max-content;position:sticky;top:16px}
+nav strong{display:block;margin:0 0 10px}nav a{display:block;padding:6px 8px;color:#34516e;text-decoration:none;border-radius:7px;font-size:.91rem}nav a:hover{background:var(--blue2);color:var(--blue)}
+article{min-width:0}.panel{padding:22px 24px;margin-bottom:18px}.panel h2{margin-top:0}
+h2{font-size:1.55rem;line-height:1.25;margin:2.2rem 0 .8rem}h3{font-size:1.12rem;margin:1.4rem 0 .5rem}
+p{margin:.55rem 0 1rem}li{margin:.35rem 0}.muted,small{color:var(--muted)}
+.callout{padding:14px 16px;border-radius:11px;margin:14px 0;border-left:4px solid var(--blue);background:var(--blue2)}
+.warn{background:var(--amberbg);border-color:#d99a23;color:#573900}.danger{background:var(--redbg);border-color:#d54a4a;color:#6f1e1e}.good{background:var(--greenbg);border-color:#36a56c;color:#145a38}
+.step{padding:20px 22px;margin:16px 0;scroll-margin-top:20px}.stephead{display:flex;gap:12px;align-items:center}.num{flex:0 0 34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#e7f2fc;color:#145c95;font-weight:800}.step h2{margin:0;font-size:1.35rem}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--code);color:#e7edf6;padding:16px;border-radius:10px;overflow:auto;font: .9rem/1.55 ui-monospace,SFMono-Regular,Consolas,monospace}
+code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;background:#edf1f6;padding:.12em .35em;border-radius:5px;font-size:.92em}pre code{background:none;padding:0}
+a{color:var(--blue)}.btn{display:inline-block;background:var(--blue);color:white!important;text-decoration:none;padding:10px 14px;border-radius:9px;font-weight:700;margin:5px 7px 5px 0}.btn.secondary{background:#e9f1f8;color:#174b76!important}
+table{border-collapse:collapse;width:100%;margin:12px 0}td,th{border:1px solid var(--line);padding:10px;text-align:left;vertical-align:top}th{background:#f0f5fa}
+.checklist label{display:block;margin:8px 0}.checklist input{margin-right:9px;transform:scale(1.15)}
+details{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:12px 0}summary{font-weight:700;cursor:pointer}
+footer{max-width:1120px;margin:0 auto 40px;padding:0 20px;color:var(--muted);font-size:.9rem}
+@media(max-width:850px){main{grid-template-columns:1fr}nav{position:static;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px}nav strong{grid-column:1/-1}}
+@media print{body{background:white}main{display:block;max-width:none}nav{display:none}.step,.panel{box-shadow:none;break-inside:avoid}header{padding:25px;background:#17466d!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}.btn{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="eyebrow">KeshavSoft · Deployment runbook</div>
+  <h1>CareCall TV Kiosk</h1>
+  <p>A from-scratch, repeatable guide for preparing a microSD card on Windows, installing Raspberry Pi OS, and making the Pi open a chosen CareCall display URL automatically after boot.</p>
+</header>
+<main>
+<nav aria-label="Contents">
+<strong>On this page</strong>
+<a href="#goal">What we are building</a><a href="#before">Before you begin</a><a href="#backup">Back up current card</a><a href="#flash">Flash Raspberry Pi OS</a><a href="#firstboot">First boot & SSH</a><a href="#packages">Install packages</a><a href="#url">Set display URL</a><a href="#script">Create kiosk launcher</a><a href="#autologin">Automatic login</a><a href="#test">Test the kiosk</a><a href="#recovery">Recovery & troubleshooting</a><a href="#power">Power outage behavior</a><a href="#links">Official references</a>
+</nav>
+<article>
+<section class="panel" id="goal">
+<h2>What this guide builds</h2>
+<p>The target is a Raspberry Pi connected to the TV by HDMI. When power is applied and Raspberry Pi OS starts, the Pi logs in to its kiosk account, waits briefly for network connectivity, launches Cage and Chromium in full-screen kiosk mode, and re-launches Chromium if it exits.</p>
+<div class="callout good"><strong>Important:</strong> This is a clean-install recipe based on the working arrangement shown in your terminal screenshots: <code>tty1</code> autologin → <code>~/.bash_profile</code> → <code>~/kiosk.sh</code> → Cage → Chromium. The website address is deliberately kept in a separate config file so it can be changed without editing the launcher.</div>
+<div class="callout warn"><strong>Not the same as TV power-on:</strong> this makes the Raspberry Pi start its kiosk when the Pi boots. It cannot force a television to turn on after an AC outage. TV power recovery is a separate TV firmware/CEC/hardware setting.</div>
+</section>
+
+<section class="panel" id="before">
+<h2>Before you begin</h2>
+<ul>
+<li>A Windows PC with internet access.</li>
+<li>The existing Raspberry Pi microSD card and a microSD card reader.</li>
+<li>A Raspberry Pi 3 or newer with at least 1 GB RAM for a Chromium kiosk; 2 GB or more is preferable.</li>
+<li>TV/monitor and HDMI cable; keyboard for initial troubleshooting (optional if SSH works).</li>
+<li>Wi-Fi details or, preferably for initial setup, an Ethernet cable.</li>
+<li>A reliable power supply suitable for the exact Pi model.</li>
+<li>Enough free space on the Windows drive for a full card image. The image file will be approximately the card's full capacity.</li>
+</ul>
+<div class="callout danger"><strong>Do not proceed to flashing until the backup is complete.</strong> Writing Raspberry Pi OS erases the selected card, including the old OS, scripts, settings, and any files on it.</div>
+<p><strong>Model note:</strong> In Raspberry Pi Imager, choose the exact model if known. If you are unsure, read the model printed on the board before selecting the device. The commands below assume the 64-bit Raspberry Pi OS family and packages available from its configured repositories. Package names can vary by OS release; the package verification step below catches that before configuration.</p>
+</section>
+
+<section class="step" id="backup">
+<div class="stephead"><span class="num">1</span><h2>Make a full backup of the existing card</h2></div>
+<ol>
+<li>Shut down the Pi cleanly: from SSH/terminal run <code>sudo poweroff</code>. Wait until activity stops, then disconnect power.</li>
+<li>Remove the microSD card and insert it into the Windows PC's card reader.</li>
+<li>Cancel any Windows prompt asking to format a partition. Windows may not understand the Linux partition; do not format it.</li>
+<li>Use a disk-imaging utility that supports <em>reading</em> a physical card into an image file. One commonly used option is Win32 Disk Imager. Download it from its project page, run it, select the card's physical drive letter, choose a destination such as <code>D:\KeshavSoftBackups\carecall-pi-before-reinstall.img</code>, and choose <strong>Read</strong> (not Write).</li>
+<li>Wait for the read operation to finish. Check that the image file exists and has a plausible size close to the card's capacity. Keep it somewhere other than the microSD card.</li>
+<li>Safely eject the card from Windows.</li>
+</ol>
+<div class="callout danger"><strong>Critical distinction:</strong> In Win32 Disk Imager, <strong>Read</strong> means card → image backup. <strong>Write</strong> means image → card and overwrites the card. Do not click Write during the backup stage.</div>
+<p><a class="btn" href="https://sourceforge.net/projects/win32diskimager/" target="_blank" rel="noopener">Win32 Disk Imager project</a></p>
+<p class="muted">The screenshot you shared shows an empty folder named <code>pi-os</code>. You can use that as a folder for the backup, but choose a clear image filename and verify it exists before continuing.</p>
+</section>
+
+<section class="step" id="flash">
+<div class="stephead"><span class="num">2</span><h2>Download Raspberry Pi Imager and flash the card</h2></div>
+<p>Download the official Raspberry Pi Imager for Windows:</p>
+<p><a class="btn" href="https://www.raspberrypi.com/software/" target="_blank" rel="noopener">Download Raspberry Pi Imager</a>
+<a class="btn secondary" href="https://www.raspberrypi.com/documentation/computers/imager.html" target="_blank" rel="noopener">Official Imager instructions</a></p>
+<ol>
+<li>Install and open Raspberry Pi Imager.</li>
+<li>Insert the backed-up microSD card into the PC.</li>
+<li>Choose <strong>Device</strong> → select the exact Raspberry Pi model.</li>
+<li>Choose <strong>Operating System</strong> → select the current recommended <strong>Raspberry Pi OS (64-bit)</strong> with desktop. The first version of this runbook uses the desktop image to keep a familiar recovery path; we will launch Cage directly from the text console.</li>
+<li>Choose <strong>Storage</strong> → identify the microSD card by its capacity. Disconnect other removable drives if there is any doubt.</li>
+<li>Open OS customisation (Edit Settings / the customisation screens). Set:
+  <ul>
+    <li>Hostname: <code>carecall-pi</code></li>
+    <li>Username: <code>pi</code> (or another username, but then replace <code>/home/pi</code> paths and SSH examples accordingly)</li>
+    <li>A new, strong password. Do not reuse or publish the Wi-Fi password.</li>
+    <li>Country/time zone: India / Asia-Kolkata; choose the matching keyboard layout.</li>
+    <li>Wi-Fi SSID and password, if using Wi-Fi. Ethernet can be used instead.</li>
+    <li>Services: enable SSH and choose password authentication for this initial setup.</li>
+  </ul>
+</li>
+<li>Review the selected device and storage carefully. Select <strong>Write</strong>, accept the erase warning, and wait for both writing and verification to complete.</li>
+<li>Use Windows' safely remove/eject option before removing the card.</li>
+</ol>
+<div class="callout danger">The Storage selection is the destructive step. Confirm the selected device is the microSD card—not your Windows system drive or a backup drive. Raspberry Pi Imager erases the selected storage.</div>
+</section>
+
+<section class="step" id="firstboot">
+<div class="stephead"><span class="num">3</span><h2>First boot and connect to the Pi</h2></div>
+<ol>
+<li>Insert the card into the Pi. Connect HDMI to the TV, network (Ethernet or configured Wi-Fi), and power.</li>
+<li>Allow several minutes for first boot. Complete any first-boot prompts if shown.</li>
+<li>From Windows, open Windows Terminal or PowerShell and connect:</li>
+</ol>
+<pre><code>ssh pi@carecall-pi.local</code></pre>
+<p>Accept the host-key prompt by typing <code>yes</code>, then enter the password created in Imager. If the hostname does not resolve, find the Pi's IP address in the router's connected-device list and use:</p>
+<pre><code>ssh pi@192.168.1.123</code></pre>
+<p>Replace the example IP with the actual address. Once connected, confirm the system identity:</p>
+<pre><code>hostname
+cat /etc/os-release
+uname -m
+whoami</code></pre>
+<p>Expected username is <code>pi</code> if you chose that username. On a 64-bit OS, <code>uname -m</code> commonly reports <code>aarch64</code>.</p>
+</section>
+
+<section class="step" id="packages">
+<div class="stephead"><span class="num">4</span><h2>Update the OS and install kiosk packages</h2></div>
+<p>Run these commands in the Pi's SSH session:</p>
+<pre><code>sudo apt update
+sudo apt full-upgrade -y
+sudo apt install -y cage chromium</code></pre>
+<p>Check that the commands exist:</p>
+<pre><code>command -v cage
+command -v chromium</code></pre>
+<div class="callout warn">If <code>apt</code> says it cannot locate <code>chromium</code> or <code>cage</code>, stop here. Do not continue with the launcher. Check <code>cat /etc/os-release</code> and the Raspberry Pi OS software sources; package availability depends on the OS release and repository configuration. Do not substitute a random browser package or download an untrusted binary.</div>
+<p>Optional but recommended: make sure the clock and network are correct, because HTTPS websites can fail if the system clock is badly wrong.</p>
+<pre><code>timedatectl
+hostname -I</code></pre>
+</section>
+
+<section class="step" id="url">
+<div class="stephead"><span class="num">5</span><h2>Set the display URL in one place</h2></div>
+<p>Create the kiosk configuration file:</p>
+<pre><code>sudo mkdir -p /boot/firmware
+sudo nano /boot/firmware/kiosk.txt</code></pre>
+<p>Put this in the file, replacing the example with the exact URL you want the TV to display:</p>
+<pre><code>KIOSK_URL=https://your-final-display-address/</code></pre>
+<p>Save in nano: <code>Ctrl+O</code>, Enter, then <code>Ctrl+X</code>.</p>
+<p>For example, the URL used in the current installation screenshots was <code>https://appointment.keshavsoft.com/tv/</code>, but do <strong>not</strong> assume that is the final URL. Use the new address you provide. It must be the full URL, including <code>https://</code> and any required path.</p>
+<p>Check the file:</p>
+<pre><code>cat /boot/firmware/kiosk.txt</code></pre>
+</section>
+
+<section class="step" id="script">
+<div class="stephead"><span class="num">6</span><h2>Create the kiosk launcher</h2></div>
+<p>Create <code>/home/pi/kiosk.sh</code>:</p>
+<pre><code>nano /home/pi/kiosk.sh</code></pre>
+<p>Paste the complete script below. It reads the URL from the configuration file, waits up to 60 seconds for an IP address, starts Cage, launches Chromium in kiosk mode, and retries after Chromium exits.</p>
+<pre><code>#!/usr/bin/env bash
+set -u
+
+CONFIG_FILE="/boot/firmware/kiosk.txt"
+KIOSK_URL=""
+
+# Read KIOSK_URL from the configuration file.
+if [ -f "$CONFIG_FILE" ]; then
+    CLEAN_URL=$(tr -d '\\r' &lt; "$CONFIG_FILE" | grep -E '^KIOSK_URL=' | head -n 1 | cut -d '=' -f 2-)
+    [ -n "$CLEAN_URL" ] &amp;&amp; KIOSK_URL="$CLEAN_URL"
+fi
+
+if [ -z "$KIOSK_URL" ]; then
+    echo "KIOSK_URL is missing in $CONFIG_FILE"
+    sleep 30
+    exit 1
+fi
+
+# Wait up to 60 seconds for network connectivity.
+for i in $(seq 1 60); do
+    hostname -I | grep -q '[0-9]' &amp;&amp; break
+    sleep 1
+done
+
+# Cage is the Wayland kiosk compositor. Restart Chromium if it exits.
+exec cage -d -- bash -c '
+    while true; do
+        chromium \
+            --kiosk \
+            --autoplay-policy=no-user-gesture-required \
+            --noerrdialogs \
+            --disable-infobars \
+            --no-first-run \
+            --disable-session-crashed-bubble \
+            --disable-features=Translate \
+            --check-for-update-interval=31536000 \
+            "$1"
+        sleep 3
+    done
+' kiosk "$KIOSK_URL"</code></pre>
+<p>Save, then make it executable:</p>
+<pre><code>chmod +x /home/pi/kiosk.sh</code></pre>
+<p>Check shell syntax:</p>
+<pre><code>bash -n /home/pi/kiosk.sh
+echo $?</code></pre>
+<p>An output of <code>0</code> means the shell parser found no syntax error. It does not yet prove that the display or browser works.</p>
+</section>
+
+<section class="step" id="autologin">
+<div class="stephead"><span class="num">7</span><h2>Configure automatic console login and kiosk start</h2></div>
+<p>Use Raspberry Pi's configuration utility:</p>
+<pre><code>sudo raspi-config</code></pre>
+<p>In the menu, find <strong>System Options → Boot / Auto Login</strong> and select the option that boots to the <strong>console with automatic login</strong> for user <code>pi</code> (not desktop autologin). Menu labels can vary slightly between releases.</p>
+<p>Now add the kiosk launcher to the login shell. First inspect the existing file so you do not erase useful settings:</p>
+<pre><code>if [ -f ~/.bash_profile ]; then
+    cat ~/.bash_profile
+fi</code></pre>
+<p>Open it:</p>
+<pre><code>nano ~/.bash_profile</code></pre>
+<p>Add this block at the end. If an equivalent block already exists, do not add a duplicate:</p>
+<pre><code># Start the CareCall kiosk only on the local tty1 auto-login.
+if [ -z "$WAYLAND_DISPLAY" ] &amp;&amp; [ "$(tty)" = "/dev/tty1" ]; then
+    exec "$HOME/kiosk.sh"
+fi</code></pre>
+<p>Save the file. This condition prevents the kiosk from launching in an ordinary SSH shell. It runs only for the local <code>tty1</code> login.</p>
+<div class="callout warn">If your Imager username is not <code>pi</code>, use that user's home directory and account. Do not create a second user just to match the example.</div>
+</section>
+
+<section class="step" id="test">
+<div class="stephead"><span class="num">8</span><h2>Test before leaving it unattended</h2></div>
+<p>First test the URL from the Pi itself if you have a desktop/terminal available, or confirm it opens from another device on the same network. Then reboot:</p>
+<pre><code>sudo reboot</code></pre>
+<p>Expected result: after boot and network connection, the TV shows the chosen URL in Chromium full-screen kiosk mode. No mouse click should be required.</p>
+<div class="checklist">
+<strong>Acceptance checklist</strong>
+<label><input type="checkbox"> Pi connects to the intended Wi-Fi/Ethernet network.</label>
+<label><input type="checkbox"> TV receives HDMI picture from the Pi.</label>
+<label><input type="checkbox"> The chosen display URL opens automatically after reboot.</label>
+<label><input type="checkbox"> The page fills the TV screen and no desktop/browser controls are visible.</label>
+<label><input type="checkbox"> A temporary Chromium exit causes it to reopen after a few seconds.</label>
+<label><input type="checkbox"> A normal Pi reboot returns to the kiosk without a remote-control click.</label>
+<label><input type="checkbox"> Audio/autoplay behavior works as intended on the actual TV.</label>
+</div>
+<p>To test the restart loop, do this only while you are beside the Pi and can recover it. Find the Chromium process with <code>pgrep -a chromium</code>; stop it with <code>pkill chromium</code>. The launcher should reopen it after about three seconds.</p>
+</section>
+
+<section class="step" id="recovery">
+<div class="stephead"><span class="num">9</span><h2>Recovery and troubleshooting</h2></div>
+<table>
+<thead><tr><th>Symptom</th><th>Checks / action</th></tr></thead>
+<tbody>
+<tr><td>Pi does not appear on network</td><td>Check Wi-Fi SSID/password, router client list, Ethernet link, and hostname/IP. Connect a keyboard/monitor for local diagnosis.</td></tr>
+<tr><td>SSH says connection refused</td><td>Confirm SSH was enabled in Imager. On local terminal: <code>sudo systemctl enable --now ssh</code>.</td></tr>
+<tr><td>Black screen / no kiosk</td><td>Log in locally or via SSH. Run <code>command -v cage chromium</code>, <code>cat /boot/firmware/kiosk.txt</code>, and <code>bash -n ~/kiosk.sh</code>. Inspect the exact error on the console.</td></tr>
+<tr><td>URL is wrong</td><td>Edit <code>sudo nano /boot/firmware/kiosk.txt</code>; keep one line beginning <code>KIOSK_URL=</code>, then reboot.</td></tr>
+<tr><td>Browser opens but page is blank</td><td>Open the exact URL on a laptop/phone on the same network. Check internet/DNS, HTTPS certificate, URL path, and whether the site requires login or browser permissions.</td></tr>
+<tr><td>Audio does not autoplay</td><td>Chromium's autoplay flag is included, but browser policy, site code, HDMI audio selection, and TV settings can still affect sound. Test on the actual hardware.</td></tr>
+<tr><td>Kiosk starts in SSH session</td><td>Check that the condition in <code>~/.bash_profile</code> includes both <code>tty1</code> and the empty <code>WAYLAND_DISPLAY</code> check.</td></tr>
+</tbody>
+</table>
+<p>Useful commands:</p>
+<pre><code>pgrep -a cage
+pgrep -a chromium
+cat /boot/firmware/kiosk.txt
+cat ~/.bash_profile
+journalctl -b -p warning
+sudo systemctl status getty@tty1.service</code></pre>
+<p>To temporarily disable automatic kiosk start, comment out the kiosk block in <code>~/.bash_profile</code> by placing <code>#</code> at the beginning of each line, then reboot. To restore it, remove those comment marks.</p>
+</section>
+
+<section class="step" id="power">
+<div class="stephead"><span class="num">10</span><h2>What happens after an electricity failure?</h2></div>
+<ul>
+<li>If the Raspberry Pi loses power and later receives power again, it normally boots from its microSD card and repeats the configured startup sequence.</li>
+<li>A UPS can keep the Pi alive through short interruptions and reduce abrupt SD-card power cuts. It does not guarantee the TV will power on.</li>
+<li>The TV must independently support an option such as “Power on after AC loss”, “AC recovery”, or a suitable HDMI-CEC wake behavior. Check the exact TV model's manual.</li>
+<li>A smart plug alone cannot guarantee that a TV will turn on; many TVs return to standby after AC is restored.</li>
+</ul>
+<div class="callout warn">Test the full power cycle only after the kiosk works reliably. First test a normal <code>sudo reboot</code>; then test Pi power restoration; finally test the TV's own AC-recovery behavior.</div>
+</section>
+
+<section class="panel" id="links">
+<h2>Official references and downloads</h2>
+<ul>
+<li><a href="https://www.raspberrypi.com/software/" target="_blank" rel="noopener">Raspberry Pi Imager download</a> — official download page.</li>
+<li><a href="https://www.raspberrypi.com/documentation/computers/imager.html" target="_blank" rel="noopener">Raspberry Pi Imager documentation</a> — device, OS, storage, and OS customisation.</li>
+<li><a href="https://www.raspberrypi.com/documentation/computers/getting-started.html" target="_blank" rel="noopener">Raspberry Pi getting started</a> — first boot, networking, SSH.</li>
+<li><a href="https://www.raspberrypi.com/tutorials/how-to-use-a-raspberry-pi-in-kiosk-mode/" target="_blank" rel="noopener">Raspberry Pi official kiosk tutorial</a> — kiosk concepts and security guidance.</li>
+<li><a href="https://www.raspberrypi.com/documentation/computers/configuration.html" target="_blank" rel="noopener">Raspberry Pi configuration documentation</a> — SSH and system settings.</li>
+<li><a href="https://sourceforge.net/projects/win32diskimager/" target="_blank" rel="noopener">Win32 Disk Imager project</a> — option for reading the current card into an image backup. Verify the selected physical drive before reading or writing.</li>
+</ul>
+<p class="muted">This is an operational guide, not a claim that the new image has already been installed or tested on your particular board. Raspberry Pi OS and package repositories change over time; follow the package checks and stop if a command reports an error instead of guessing.</p>
+</section>
+
+<section class="panel">
+<h2>Final pre-flash sign-off</h2>
+<div class="checklist">
+<label><input type="checkbox"> Full microSD image backup has completed and is stored on the Windows drive.</label>
+<label><input type="checkbox"> Backup file size looks plausible and is not on the card being erased.</label>
+<label><input type="checkbox"> I know the exact Raspberry Pi model.</label>
+<label><input type="checkbox"> I have the final kiosk URL, Wi-Fi credentials, and a new Pi password ready.</label>
+<label><input type="checkbox"> I understand that flashing erases the selected microSD card.</label>
+</div>
+<p><strong>Only after all five boxes are checked should you flash the card.</strong></p>
+</section>
+</article>
+</main>
+<footer>Prepared for KeshavSoft · CareCall TV kiosk deployment · Save this HTML file locally and open it in any modern browser. Use the browser's Print command to create a PDF copy.</footer>
+</body>
+</html>
