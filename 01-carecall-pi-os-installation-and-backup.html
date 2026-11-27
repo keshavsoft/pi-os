@@ -47,6 +47,9 @@ footer{max-width:1120px;margin:0 auto 40px;padding:0 20px;color:var(--muted);fon
 <article>
 <section class="panel" id="goal">
 <h2>What this guide builds</h2>
+<div class="callout" style="background:#eaf3ff;border:2px solid #4779ad;border-radius:12px;padding:16px 18px;margin:16px 0">
+<strong>Current CareCall reference:</strong> Raspberry Pi 3 Model B Rev 1.2 (1 GB), Raspberry Pi OS Lite (32-bit), user <code>pi</code>, hostname <code>pi</code>. The browser kiosk is configured in the companion kiosk-setup guide.
+</div>
 <p>The target is a Raspberry Pi connected to the TV by HDMI. When power is applied and Raspberry Pi OS starts, the Pi logs in to its kiosk account, waits briefly for network connectivity, launches Cage and Chromium in full-screen kiosk mode, and re-launches Chromium if it exits.</p>
 <div class="callout good"><strong>Important:</strong> This is a clean-install recipe based on the working arrangement shown in your terminal screenshots: <code>tty1</code> autologin → <code>~/.bash_profile</code> → <code>~/kiosk.sh</code> → Cage → Chromium. The website address is deliberately kept in a separate config file so it can be changed without editing the launcher.</div>
 <div class="callout warn"><strong>Not the same as TV power-on:</strong> this makes the Raspberry Pi start its kiosk when the Pi boots. It cannot force a television to turn on after an AC outage. TV power recovery is a separate TV firmware/CEC/hardware setting.</div>
@@ -64,7 +67,7 @@ footer{max-width:1120px;margin:0 auto 40px;padding:0 20px;color:var(--muted);fon
 <li>Enough free space on the Windows drive for a full card image. The image file will be approximately the card's full capacity.</li>
 </ul>
 <div class="callout danger"><strong>Do not proceed to flashing until the backup is complete.</strong> Writing Raspberry Pi OS erases the selected card, including the old OS, scripts, settings, and any files on it.</div>
-<p><strong>Model note:</strong> In Raspberry Pi Imager, choose the exact model if known. If you are unsure, read the model printed on the board before selecting the device. The commands below assume the 64-bit Raspberry Pi OS family and packages available from its configured repositories. Package names can vary by OS release; the package verification step below catches that before configuration.</p>
+<p><strong>Model note:</strong> In Raspberry Pi Imager, choose the exact model if known. If you are unsure, read the model printed on the board before selecting the device. The current CareCall installation uses Raspberry Pi OS Lite (32-bit) on a Raspberry Pi 3 Model B. Package availability can vary by OS release and repository configuration. Package names can vary by OS release; the package verification step below catches that before configuration.</p>
 </section>
 
 <section class="step" id="backup">
@@ -91,11 +94,11 @@ footer{max-width:1120px;margin:0 auto 40px;padding:0 20px;color:var(--muted);fon
 <li>Install and open Raspberry Pi Imager.</li>
 <li>Insert the backed-up microSD card into the PC.</li>
 <li>Choose <strong>Device</strong> → select the exact Raspberry Pi model.</li>
-<li>Choose <strong>Operating System</strong> → select the current recommended <strong>Raspberry Pi OS (64-bit)</strong> with desktop. The first version of this runbook uses the desktop image to keep a familiar recovery path; we will launch Cage directly from the text console.</li>
+<li>Choose <strong>Operating System</strong> → select <strong>Raspberry Pi OS Lite (32-bit)</strong> for this Raspberry Pi 3 Model B. This is the no-desktop installation used in our current CareCall setup.</li>
 <li>Choose <strong>Storage</strong> → identify the microSD card by its capacity. Disconnect other removable drives if there is any doubt.</li>
 <li>Open OS customisation (Edit Settings / the customisation screens). Set:
   <ul>
-    <li>Hostname: <code>carecall-pi</code></li>
+    <li>Hostname: <code>pi</code> (the hostname used in the current installation; you may choose another name if you also update your SSH connection details)</li>
     <li>Username: <code>pi</code> (or another username, but then replace <code>/home/pi</code> paths and SSH examples accordingly)</li>
     <li>A new, strong password. Do not reuse or publish the Wi-Fi password.</li>
     <li>Country/time zone: India / Asia-Kolkata; choose the matching keyboard layout.</li>
