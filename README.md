@@ -2,6 +2,8 @@
 
 Raspberry Pi OS kiosk setup and guides.
 
+Live site: https://keshavsoft.github.io/pi-os/
+
 ## Contents
 
 - `index.html`
