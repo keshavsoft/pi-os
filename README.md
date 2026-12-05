@@ -1,27 +1,36 @@
-# CareCall Raspberry Pi — Setup Reference Library
+# CareCall Display Appliance — Raspberry Pi Handbook
 
-Open `index.html` in a browser. It links to the standalone HTML guides.
+This repository documents how to prepare a Raspberry Pi as a dedicated CareCall display appliance. The intended result is a device that boots into Raspberry Pi OS Lite, establishes network access, starts the Cage kiosk environment and opens Chromium full-screen at the configured CareCall URL.
 
-## Documents
+## Start here
 
-1. `01-carecall-pi-os-installation-and-backup.html` — OS preparation, microSD backup, flashing, first boot, and SSH.
-2. Kiosk setup is divided into six focused pages:
-   - `02-1-carecall-kiosk-packages-and-prechecks.html`
-   - `02-2-carecall-kiosk-url-configuration.html`
-   - `02-3-carecall-kiosk-launcher.html`
-   - `02-4-carecall-kiosk-manual-display-test.html`
-   - `02-5-carecall-console-autologin-and-profile.html`
-   - `02-6-carecall-kiosk-reboot-verification.html`
-3. `03-carecall-pi-telugu-font-installation.html` — Telugu font packages and font-cache refresh.
-4. `04-carecall-pi-hdmi-audio-output.html` — HDMI audio selection and TV sound testing.
-5. `05-carecall-pi-wifi-network-configuration.html` — Wi-Fi network management using `nmtui` and `nmcli`, DHCP, static IPv4, and verification.
+Open [`index.html`](index.html) or the published handbook: https://keshavsoft.github.io/pi-os/
 
-The previous combined kiosk guide is retained as `02-carecall-pi-kiosk-setup-and-autostart-archive.html` for reference only.
+The homepage explains the purpose and the complete setup journey. Each numbered folder has its own introduction page, followed by focused execution guides.
 
-Keep all HTML files in this folder so relative links continue to work.
+## Handbook structure
+
+| Folder | Purpose |
+|---|---|
+| `00-overview/` | Appliance architecture and component responsibilities |
+| `01-hardware-and-os/` | Hardware preparation, microSD backup, OS flashing and first boot |
+| `02-network-and-access/` | Wi-Fi, DHCP/static IPv4 planning and remote access |
+| `03-kiosk-environment/` | Packages, CareCall URL, launcher, manual test and console auto-login |
+| `04-display-and-audio/` | Telugu fonts and HDMI audio |
+| `05-verification-and-maintenance/` | Reboot verification and recovery |
+| `archive/` | Previous documentation generations retained for reference |
+
+## Reference platform
+
+- Raspberry Pi 3 Model B
+- Raspberry Pi OS Lite (32-bit)
+- Cage + Chromium kiosk
+
+The Raspberry Pi uses boot firmware/bootloader terminology rather than a conventional PC BIOS.
 
 ## GitHub Pages
 
-Published documentation: https://keshavsoft.github.io/pi-os/
+- Published handbook: https://keshavsoft.github.io/pi-os/
+- Repository: https://github.com/keshavsoft/pi-os
 
-Repository: https://github.com/keshavsoft/pi-os
+All links within the handbook are relative so the pages work both in GitHub Pages and when opened locally.
