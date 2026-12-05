@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wi-Fi Network Configuration · CareCall Raspberry Pi</title>
+<style>
+:root{--ink:#172238;--muted:#53647b;--bg:#f3f6fa;--paper:#fff;--blue:#244b73;--line:#d7e0ea;--code:#101827}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:900px;margin:28px auto;padding:0 18px 48px}.page{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:28px}
+header{border-bottom:1px solid var(--line);padding-bottom:16px;margin:18px 0 22px}.eyebrow,.step{color:var(--muted);font-size:13px;font-weight:700;letter-spacing:.04em}
+h1{font-size:clamp(27px,4vw,36px);line-height:1.2;margin:6px 0;color:#173b61}h2{font-size:21px;margin:26px 0 8px;color:#244b73}
+p{margin:10px 0}.lead{font-size:18px;color:#43546a}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--code);color:#f3f6fb;padding:15px;border-radius:7px;line-height:1.55;font-size:14px;margin:12px 0}
+code{font-family:ui-monospace,Consolas,monospace;background:#edf1f5;padding:2px 5px;border-radius:4px}pre code{background:transparent;padding:0}
+.note{border-left:4px solid #8aa7c4;background:#f3f7fb;padding:12px 15px;margin:18px 0}.warning{border-left-color:#c58a28;background:#fff8e9}
+a{color:#1e568a;text-decoration:none;font-weight:650}a:hover{text-decoration:underline}nav{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--line);margin-top:28px;padding-top:18px}
+ul,ol{padding-left:24px}li{margin:5px 0}.muted{color:var(--muted);font-size:14px}
+@media(max-width:600px){.page{padding:18px 15px}nav{flex-direction:column}}
+</style></head>
+<body><main><article class="page">
+<a href="index.html">← Documentation index</a>
+<header><div class="eyebrow">KeshavSoft · CareCall Raspberry Pi · Guide 05</div>
+<h1>Wi-Fi network configuration</h1>
+<p class="lead">Inspect and manage the Raspberry Pi's Wi-Fi connection using NetworkManager, either with its text menu or from the terminal.</p></header>
+<p class="step">GUIDE 05 · NETWORKMANAGER · WI-FI</p>
+
+<h2>1. Understand the two interfaces</h2>
+<p>On current Raspberry Pi OS releases, NetworkManager manages network connections. It provides two useful interfaces:</p>
+<ul><li><strong><code>nmtui</code></strong> — a keyboard-operated text user interface (TUI). It looks like a menu, but it runs inside the terminal; it is not the Raspberry Pi desktop GUI.</li>
+<li><strong><code>nmcli</code></strong> — the command-line interface for inspecting and changing NetworkManager profiles.</li></ul>
+<p>Use either interface to edit the same saved connection profile. Do not configure the same connection using unrelated network managers at the same time.</p>
+
+<h2>2. Inspect the current network before editing</h2>
+<p>Run these commands first. They only display information; they do not change the connection.</p>
+<pre><code>nmcli device status
+nmcli connection show
+nmcli device wifi list
+ip route</code></pre>
+<p>Identify the Wi-Fi device (commonly <code>wlan0</code>) and the saved Wi-Fi connection name. In the examples below, the connection is called <code>home</code>. Use the exact name shown by your Pi if it differs.</p>
+<div class="note"><strong>Record the network details.</strong> Before assigning a static address, determine the Wi-Fi network's subnet, router/gateway address, DHCP address pool, and DNS server. Do not copy values from an unrelated Ethernet connection.</div>
+
+<h2>3. Open the NetworkManager text interface</h2>
+<pre><code>sudo nmtui</code></pre>
+<p>Use the arrow keys to select <strong>Edit a connection</strong>, then press Enter. Select the Wi-Fi profile for the required SSID and open it for editing.</p>
+<p>In the connection editor:</p>
+<ol><li>Confirm that the SSID is the intended Wi-Fi network.</li><li>Find <strong>IPv4 CONFIGURATION</strong>.</li><li>Choose <strong>Automatic</strong> for DHCP, or <strong>Manual</strong> only when you have confirmed the correct static network details.</li><li>For Manual, open <strong>Addresses → Add</strong> and enter the address in CIDR form, for example <code>192.168.68.120/24</code>. This is an illustration only, not a recommended address for your network.</li><li>Enter the router address in <strong>Gateway</strong>, and the chosen resolver address(es) in <strong>DNS servers</strong>.</li><li>Use Tab to reach the bottom controls, choose OK, then Back and Quit to leave the editor.</li></ol>
+<p>To activate the saved profile, return to the shell and run:</p>
+<pre><code>sudo nmcli connection up "home"</code></pre>
+<p>Replace <code>home</code> with the exact connection name if necessary. If the connection is already active, NetworkManager may simply report that it is activated.</p>
+
+<h2>4. Make the same change with nmcli</h2>
+<p>First confirm the saved Wi-Fi profile name:</p>
+<pre><code>nmcli -f NAME,TYPE,DEVICE connection show</code></pre>
+<p>For a static IPv4 configuration, replace every example value below with values confirmed for the Wi-Fi network. The address must be unused and outside the router's DHCP pool.</p>
+<pre><code>sudo nmcli connection modify "home" \
+  ipv4.method manual \
+  ipv4.addresses "192.168.68.120/24" \
+  ipv4.gateway "192.168.68.1" \
+  ipv4.dns "192.168.68.1 1.1.1.1"
+
+sudo nmcli connection up "home"</code></pre>
+<div class="note warning"><strong>Do not run the example unchanged.</strong> The IP address, gateway, prefix length, and DNS values above are examples only. An incorrect address or gateway can disconnect the Pi. If you are connected through SSH over this Wi-Fi connection, the SSH session may drop when the address changes. Reconnect using the new address.</div>
+
+<h2>5. Return the Wi-Fi profile to DHCP</h2>
+<p>If a manually assigned address causes trouble, restore automatic IPv4 configuration:</p>
+<pre><code>sudo nmcli connection modify "home" \
+  ipv4.method auto \
+  ipv4.addresses "" \
+  ipv4.gateway "" \
+  ipv4.dns ""
+
+sudo nmcli connection up "home"</code></pre>
+<p>Use the exact Wi-Fi profile name in place of <code>home</code>.</p>
+
+<h2>6. Verify the result</h2>
+<pre><code>nmcli device status
+nmcli -f GENERAL.CONNECTION,IP4.ADDRESS,IP4.GATEWAY,IP4.DNS device show wlan0
+ip -4 addr show dev wlan0
+ip route</code></pre>
+<p>Confirm that <code>wlan0</code> is connected, the displayed IPv4 address is the intended one, and the gateway and DNS values are correct. Test SSH again using the Pi's current Wi-Fi address.</p>
+
+<h2>7. Recommended approach for a permanent address</h2>
+<p>If the goal is simply to reach CareCall reliably at the same IP address, prefer a <strong>DHCP reservation on the router</strong>. Reserve an address for the Raspberry Pi's Wi-Fi MAC address in the router's DHCP settings. The Pi can remain set to automatic DHCP while the router consistently gives it the reserved address.</p>
+<p>Use a device-side static address only when you control the network plan and have verified that the address is outside the DHCP pool and is not used by another device.</p>
+
+<h2>Official references</h2>
+<ul>
+<li><a href="https://www.raspberrypi.com/documentation/computers/configuration.html">Raspberry Pi documentation — Configuration and networking</a> — Wi-Fi discovery, NetworkManager, DHCP reservations, and static IP configuration.</li>
+<li><a href="https://networkmanager.dev/docs/api/latest/nmcli.html">NetworkManager documentation — nmcli</a> — command reference for connection and device management.</li>
+<li><a href="https://networkmanager.pages.freedesktop.org/NetworkManager/NetworkManager/nmtui.html">NetworkManager documentation — nmtui</a> — text user interface reference.</li>
+<li><a href="https://www.raspberrypi.com/documentation/computers/remote-access.html">Raspberry Pi documentation — Remote access</a> — finding the Pi's network address and connecting remotely.</li>
+</ul>
+<div class="note"><strong>Important:</strong> This guide describes NetworkManager-based Raspberry Pi OS installations. The exact menu labels and connection names can differ by OS release and by how the Wi-Fi profile was created.</div>
+<nav><a href="../04-display-and-audio/index.html">← Previous: HDMI audio</a><a href="index.html">Back to documentation index ↑</a></nav>
+</article></main></body></html>

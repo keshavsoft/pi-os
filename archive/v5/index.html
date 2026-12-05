@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CareCall Display Appliance | Raspberry Pi Setup</title>
+<style>
+:root{--ink:#172238;--muted:#5c6b80;--line:#d9e2ec;--blue:#173b61;--pale:#f3f7fb;--white:#fff}*{box-sizing:border-box}body{margin:0;background:var(--pale);color:var(--ink);font:16px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif}main{max-width:1120px;margin:28px auto;padding:0 18px 56px}.shell{background:#fff;border:1px solid var(--line);border-radius:18px;padding:30px}.hero{background:var(--blue);color:white;border-radius:14px;padding:34px 36px}.eyebrow{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#c9d9e9;font-weight:700}.hero h1{font-size:clamp(32px,5vw,52px);line-height:1.12;margin:10px 0}.hero p{max-width:760px;color:#e3edf7;font-size:18px;margin:12px 0 0}.purpose{font-size:18px;margin:24px 0}.purpose strong{color:var(--blue)}h2{font-size:25px;margin:34px 0 12px}.muted{color:var(--muted)}.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0}.step{border:1px solid var(--line);border-radius:10px;padding:14px;background:#fcfdff;min-height:112px}.step b{display:block;color:var(--blue);margin-bottom:5px}.step small{color:var(--muted)}.arrow{color:#8094aa;text-align:center;font-size:20px}.stages{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.stage{display:block;text-decoration:none;color:inherit;border:1px solid var(--line);border-radius:12px;padding:18px;background:#fff;transition:border-color .15s,transform .15s}.stage:hover{border-color:#7899b8;transform:translateY(-2px)}.stage .num{font-size:12px;font-weight:800;letter-spacing:.08em;color:#6b829a}.stage strong{display:block;color:var(--blue);font-size:19px;margin:4px 0}.stage p{margin:0;color:var(--muted);font-size:14px}.result{margin-top:28px;padding:22px;border-radius:12px;background:#edf4fa;border:1px solid #d7e4f0;text-align:center}.result strong{font-size:20px;color:var(--blue)}.result p{margin:4px 0 0;color:var(--muted)}.links{margin-top:24px;padding-top:16px;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}a{color:#205987}@media(max-width:760px){.shell{padding:16px}.hero{padding:25px 22px}.flow{grid-template-columns:repeat(2,1fr)}.stages{grid-template-columns:1fr}}
+</style>
+</head>
+<body><main><div class="shell">
+<header class="hero"><div class="eyebrow">KeshavSoft · Device deployment handbook</div><h1>CareCall Display Appliance</h1><p>Turn a Raspberry Pi into a dedicated display that starts CareCall automatically in a full-screen Chromium kiosk.</p></header>
+<p class="purpose"><strong>The goal:</strong> this is not a general-purpose desktop computer. We are preparing a small, reliable display appliance. The Raspberry Pi boots, starts a lightweight operating system, establishes network access, launches the kiosk environment and opens the CareCall display.</p>
+<h2>The journey</h2><p class="muted">Follow the stages in order. Each stage explains its purpose before taking you to the practical instructions.</p>
+<div class="flow">
+<div class="step"><b>1 · Hardware</b><small>Raspberry Pi, microSD, power and HDMI display</small></div>
+<div class="step"><b>2 · Boot firmware</b><small>Initialise the board and load the operating system</small></div>
+<div class="step"><b>3 · Raspberry Pi OS Lite</b><small>Minimal command-line operating system, without a desktop session</small></div>
+<div class="step"><b>4 · Network access</b><small>Wi-Fi, IP configuration and SSH administration</small></div>
+<div class="step"><b>5 · Kiosk runtime</b><small>Console login, Cage and Chromium launcher</small></div>
+<div class="step"><b>6 · Display setup</b><small>HDMI, Telugu fonts and audio</small></div>
+<div class="step"><b>7 · Automatic startup</b><small>Launch and verify the display after reboot</small></div>
+<div class="step"><b>8 · Maintenance</b><small>Verification, recovery and future support</small></div>
+</div>
+<div class="arrow">↓</div>
+<div class="result"><strong>Expected outcome: CareCall opens full-screen after the Raspberry Pi starts.</strong><p>A focused display appliance, not a desktop users need to operate.</p></div>
+<h2>Setup stages</h2>
+<div class="stages">
+<a class="stage" href="00-overview/index.html"><span class="num">00 · UNDERSTAND</span><strong>Architecture and project overview</strong><p>Understand the appliance, its boot sequence and the role of each component.</p></a>
+<a class="stage" href="01-hardware-and-os/index.html"><span class="num">01 · PREPARE</span><strong>Hardware and operating system</strong><p>Prepare the Raspberry Pi, back up the microSD card, flash Raspberry Pi OS Lite and complete first boot.</p></a>
+<a class="stage" href="02-network-and-access/index.html"><span class="num">02 · CONNECT</span><strong>Network and remote access</strong><p>Configure Wi-Fi, choose DHCP or a planned static address, and administer the Pi through SSH.</p></a>
+<a class="stage" href="03-kiosk-environment/index.html"><span class="num">03 · BUILD</span><strong>Kiosk environment</strong><p>Install packages, configure the CareCall URL, create and inspect the launcher, then test the display.</p></a>
+<a class="stage" href="04-display-and-audio/index.html"><span class="num">04 · TUNE</span><strong>Display, language and audio</strong><p>Configure Telugu font support and HDMI audio for the connected display.</p></a>
+<a class="stage" href="05-verification-and-maintenance/index.html"><span class="num">05 · VERIFY</span><strong>Startup and maintenance</strong><p>Check reboot behaviour, confirm acceptance criteria and use recovery guidance.</p></a>
+</div>
+<div class="links">Platform documented in this repository: Raspberry Pi 3 Model B · Raspberry Pi OS Lite (32-bit) · Cage + Chromium. Raspberry Pi uses boot firmware/bootloader rather than a conventional PC BIOS. <br><a href="https://www.raspberrypi.com/documentation/computers/">Official Raspberry Pi documentation</a> · <a href="https://networkmanager.dev/docs/">NetworkManager documentation</a> · <a href="https://github.com/keshavsoft/pi-os">GitHub repository</a></div>
+</div></main></body></html>

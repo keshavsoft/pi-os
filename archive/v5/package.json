@@ -1,0 +1,12 @@
+{
+  "name": "keshavsoft-pi-os-docs",
+  "version": "1.1.1",
+  "private": true,
+  "description": "CareCall Raspberry Pi display appliance setup handbook",
+  "homepage": "https://keshavsoft.github.io/pi-os/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/keshavsoft/pi-os.git"
+  },
+  "documentation": "https://keshavsoft.github.io/pi-os/"
+}
