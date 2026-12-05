@@ -1,0 +1,23 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CareCall Raspberry Pi — Setup Reference Library</title><style>
+:root{--ink:#172238;--muted:#53647b;--line:#d5dfeb}*{box-sizing:border-box}body{margin:0;background:#f1f5f9;color:var(--ink);font:16px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:980px;margin:28px auto;padding:0 18px 45px}.library{background:white;border:1px solid var(--line);border-radius:12px;padding:26px}
+header{background:#173b61;color:white;border-radius:10px;padding:24px;margin-bottom:20px}h1{font-size:clamp(27px,4vw,38px);margin:0 0 6px}header p{margin:0;color:#e6eff8}
+h2{font-size:21px;margin:25px 0 10px}.docs{display:grid;grid-template-columns:1fr 1fr;gap:11px}.doc{display:block;padding:15px;border:1px solid var(--line);border-radius:8px;color:inherit;text-decoration:none;background:#fcfdff}.doc:hover{border-color:#6488ad}
+.doc strong{display:block;color:#204a72;margin:3px 0}.num{font-size:13px;font-weight:750;color:#587694}.desc{color:var(--muted);font-size:14px}.note{border-top:1px solid var(--line);padding-top:14px;margin-top:22px;color:var(--muted);font-size:14px}
+@media(max-width:650px){.docs{grid-template-columns:1fr}.library{padding:15px}}
+</style></head><body><main><div class="library"><header><h1>CareCall Raspberry Pi</h1><p>Setup and maintenance reference library · KeshavSoft</p></header>
+<p><strong>Reference platform:</strong> Raspberry Pi 3 Model B · Raspberry Pi OS Lite (32-bit) · Cage + Chromium kiosk.</p>
+<h2>01 · Operating system</h2><div class="docs"><a class="doc" href="01-carecall-pi-os-installation-and-backup.html"><span class="num">GUIDE 01</span><strong>OS Installation &amp; microSD Backup</strong><span class="desc">Back up the card, flash Raspberry Pi OS Lite, configure first boot, networking, and SSH. Includes Chromebook notes.</span></a></div>
+<h2>02 · Kiosk setup — six focused pages</h2><div class="docs">
+<a class="doc" href="02-1-carecall-kiosk-packages-and-prechecks.html"><span class="num">02.1</span><strong>Install packages and pre-checks</strong><span class="desc">Install Cage and Chromium; verify commands, network, and clock.</span></a>
+<a class="doc" href="02-2-carecall-kiosk-url-configuration.html"><span class="num">02.2</span><strong>Configure the display URL</strong><span class="desc">Create kiosk.txt, save the URL, and inspect it with cat.</span></a>
+<a class="doc" href="02-3-carecall-kiosk-launcher.html"><span class="num">02.3</span><strong>Create and inspect kiosk.sh</strong><span class="desc">Create the launcher, inspect its contents, set permissions, and check syntax.</span></a>
+<a class="doc" href="02-4-carecall-kiosk-manual-display-test.html"><span class="num">02.4</span><strong>Manual HDMI display test</strong><span class="desc">Run from the local console and confirm TV output before autostart.</span></a>
+<a class="doc" href="02-5-carecall-console-autologin-and-profile.html"><span class="num">02.5</span><strong>Console auto-login and tty1</strong><span class="desc">Configure console login and inspect/update .bash_profile safely.</span></a>
+<a class="doc" href="02-6-carecall-kiosk-reboot-verification.html"><span class="num">02.6</span><strong>Reboot, verify, and recover</strong><span class="desc">Check startup, acceptance criteria, and recovery commands.</span></a>
+</div>
+<h2>03 · Telugu fonts</h2><div class="docs"><a class="doc" href="03-carecall-pi-telugu-font-installation.html"><span class="num">GUIDE 03</span><strong>Telugu Font Installation</strong><span class="desc">Install Telugu font packages, refresh fontconfig, restart Chromium, and verify Telugu text.</span></a></div>
+<h2>04 · HDMI audio</h2><div class="docs"><a class="doc" href="04-carecall-pi-hdmi-audio-output.html"><span class="num">GUIDE 04</span><strong>HDMI Audio Output</strong><span class="desc">Identify audio devices, select HDMI output through raspi-config, and test TV sound.</span></a></div>
+<p class="note">Keep these HTML files together in the same folder. Links are relative. The previous combined kiosk guide is retained as an archive and is not linked as the main procedure.</p>
+</div></main></body></html>

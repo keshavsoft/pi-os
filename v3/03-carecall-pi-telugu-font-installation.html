@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CareCall Raspberry Pi – Telugu Font Installation</title>
+<style>
+:root { color-scheme: light; --ink:#172033; --muted:#526078; --accent:#2457a7; --panel:#f3f6fb; --warn:#fff4dc; --line:#d9e1ee; }
+* { box-sizing:border-box; }
+body { margin:0; background:#eef2f8; color:var(--ink); font:16px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif; }
+main { max-width:940px; margin:36px auto; padding:0 18px 48px; }
+article { background:white; border:1px solid var(--line); border-radius:18px; padding:34px; box-shadow:0 8px 28px #1b2b4510; }
+h1 { margin:0 0 8px; font-size:2rem; line-height:1.2; }
+h2 { margin:30px 0 10px; font-size:1.25rem; }
+p.sub { color:var(--muted); margin:0 0 26px; }
+p { margin:10px 0; }
+pre { overflow-x:auto; background:#111827; color:#f8fafc; padding:18px 20px; border-radius:12px; font:14px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace; }
+code { font-family:ui-monospace,SFMono-Regular,Consolas,monospace; }
+.note { background:var(--panel); border-left:4px solid var(--accent); padding:14px 18px; border-radius:8px; margin:18px 0; }
+.warn { background:var(--warn); border-left:4px solid #d18a12; padding:14px 18px; border-radius:8px; margin:18px 0; }
+ol,ul { padding-left:24px; }
+.small { color:var(--muted); font-size:.92rem; }
+@media print { body { background:white; } main { margin:0; max-width:none; } article { border:0; box-shadow:none; padding:0; } }
+pre { position:relative; padding-top:48px; }
+.copy-btn { position:absolute; top:9px; right:10px; border:0; border-radius:7px;
+  background:#29466f; color:#fff; padding:7px 13px; font-weight:600; cursor:pointer; }
+.copy-btn:hover { background:#1d3557; }
+.copy-btn:focus { outline:3px solid #9cc4ff; outline-offset:2px; }
+.copy-btn:active { transform:translateY(1px); }
+</style>
+</head>
+<body><main><article>
+<h1>CareCall Raspberry Pi – Telugu Font Installation</h1>
+<p class="sub">Separate reference guide • Raspberry Pi OS Lite • SSH-based setup</p>
+
+<div class="note"><strong>Purpose:</strong> Install Telugu fonts so Telugu text on the CareCall kiosk webpage renders correctly.</div>
+<h2>1. Run the package update</h2>
+<p>Open the Raspberry Pi SSH terminal and run:</p>
+<pre><button class="copy-btn" type="button">Copy</button>sudo apt update</pre>
+
+<h2>2. Install the Telugu font packages</h2>
+<p>This is the package command used successfully in our earlier setup:</p>
+<pre><button class="copy-btn" type="button">Copy</button>sudo apt install fonts-telu --fix-missing</pre>
+<p>The earlier installation reported these packages:</p>
+<ul>
+<li><code>fonts-telu</code></li>
+<li><code>fonts-lohit-telu</code></li>
+<li><code>fonts-telu-extra</code></li>
+<li><code>fonts-teluguvijayam</code></li>
+</ul>
+<p class="small">APT may report that some packages are already at their newest version. That is fine.</p>
+
+<h2>3. Refresh the font cache</h2>
+<pre><button class="copy-btn" type="button">Copy</button>fc-cache -f -v</pre>
+<p>This rebuilds the fontconfig cache so applications can discover the installed fonts.</p>
+
+<h2>4. Restart the kiosk browser</h2>
+<p>After the installation and cache refresh, restart Chromium/the kiosk session so the browser loads the newly installed fonts. If the kiosk is running automatically, a Raspberry Pi reboot is a straightforward way to restart it:</p>
+<pre><button class="copy-btn" type="button">Copy</button>sudo reboot</pre>
+
+<h2>5. Verify on the TV</h2>
+<ol>
+<li>Wait for the Raspberry Pi to boot and CareCall to open.</li>
+<li>Check a page or screen containing Telugu text.</li>
+<li>Confirm the Telugu characters appear as readable letters rather than empty squares or replacement symbols.</li>
+</ol>
+
+<div class="note"><strong>What worked previously:</strong> The Telugu font installation was reported successful, with the four package names above, followed by <code>fc-cache -f -v</code> and a browser restart.</div>
+<div class="warn"><strong>For this fresh Raspberry Pi installation:</strong> These steps have not yet been run on the newly flashed card. Run them from the SSH terminal, then verify the actual Telugu text on the TV.</div>
+
+</article></main>
+<script>
+document.addEventListener("click", async function (event) {
+  const button = event.target.closest(".copy-btn");
+  if (!button) return;
+  const pre = button.closest("pre");
+  const text = pre.innerText.replace(/^Copy\\s*/, "").trim();
+  try {
+    await navigator.clipboard.writeText(text);
+    button.textContent = "Copied!";
+    setTimeout(() => button.textContent = "Copy", 1400);
+  } catch (error) {
+    button.textContent = "Select & copy";
+    const range = document.createRange();
+    range.selectNodeContents(pre);
+    const selection = window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+  }
+});
+</script>
+
+</body></html>

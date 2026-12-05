@@ -21,8 +21,9 @@ code { font-family:ui-monospace,SFMono-Regular,Consolas,monospace; }
 ol,ul { padding-left:24px; }
 .small { color:var(--muted); font-size:.92rem; }
 @media print { body { background:white; } main { margin:0; max-width:none; } article { border:0; box-shadow:none; padding:0; } }
-pre { position:relative; padding-top:48px; }
-.copy-btn { position:absolute; top:9px; right:10px; border:0; border-radius:7px;
+.code-block { margin:14px 0 18px; }
+.code-block pre { margin:0; }
+.copy-btn { display:block; margin:0 0 6px auto; border:0; border-radius:7px;
   background:#29466f; color:#fff; padding:7px 13px; font-weight:600; cursor:pointer; }
 .copy-btn:hover { background:#1d3557; }
 .copy-btn:focus { outline:3px solid #9cc4ff; outline-offset:2px; }
@@ -36,11 +37,11 @@ pre { position:relative; padding-top:48px; }
 <div class="note"><strong>Purpose:</strong> Install Telugu fonts so Telugu text on the CareCall kiosk webpage renders correctly.</div>
 <h2>1. Run the package update</h2>
 <p>Open the Raspberry Pi SSH terminal and run:</p>
-<pre><button class="copy-btn" type="button">Copy</button>sudo apt update</pre>
+<div class="code-block"><pre>sudo apt update</pre><button class="copy-btn" type="button">Copy</button></div>
 
 <h2>2. Install the Telugu font packages</h2>
 <p>This is the package command used successfully in our earlier setup:</p>
-<pre><button class="copy-btn" type="button">Copy</button>sudo apt install fonts-telu --fix-missing</pre>
+<div class="code-block"><pre>sudo apt install fonts-telu --fix-missing</pre><button class="copy-btn" type="button">Copy</button></div>
 <p>The earlier installation reported these packages:</p>
 <ul>
 <li><code>fonts-telu</code></li>
@@ -51,12 +52,12 @@ pre { position:relative; padding-top:48px; }
 <p class="small">APT may report that some packages are already at their newest version. That is fine.</p>
 
 <h2>3. Refresh the font cache</h2>
-<pre><button class="copy-btn" type="button">Copy</button>fc-cache -f -v</pre>
+<div class="code-block"><pre>fc-cache -f -v</pre><button class="copy-btn" type="button">Copy</button></div>
 <p>This rebuilds the fontconfig cache so applications can discover the installed fonts.</p>
 
 <h2>4. Restart the kiosk browser</h2>
 <p>After the installation and cache refresh, restart Chromium/the kiosk session so the browser loads the newly installed fonts. If the kiosk is running automatically, a Raspberry Pi reboot is a straightforward way to restart it:</p>
-<pre><button class="copy-btn" type="button">Copy</button>sudo reboot</pre>
+<div class="code-block"><pre>sudo reboot</pre><button class="copy-btn" type="button">Copy</button></div>
 
 <h2>5. Verify on the TV</h2>
 <ol>
@@ -73,19 +74,27 @@ pre { position:relative; padding-top:48px; }
 document.addEventListener("click", async function (event) {
   const button = event.target.closest(".copy-btn");
   if (!button) return;
-  const pre = button.closest("pre");
-  const text = pre.innerText.replace(/^Copy\\s*/, "").trim();
+
+  const codeBlock = button.closest(".code-block");
+  const pre = codeBlock && codeBlock.querySelector("pre");
+  if (!pre) return;
+
+  // The button is outside <pre>; textContent therefore contains only the command.
+  const command = pre.textContent.trim();
+
   try {
-    await navigator.clipboard.writeText(text);
+    await navigator.clipboard.writeText(command);
     button.textContent = "Copied!";
     setTimeout(() => button.textContent = "Copy", 1400);
   } catch (error) {
-    button.textContent = "Select & copy";
+    // Fallback: select only the command text, excluding the Copy button.
     const range = document.createRange();
     range.selectNodeContents(pre);
     const selection = window.getSelection();
     selection.removeAllRanges();
     selection.addRange(range);
+    button.textContent = "Command selected";
+    setTimeout(() => button.textContent = "Copy", 1800);
   }
 });
 </script>
