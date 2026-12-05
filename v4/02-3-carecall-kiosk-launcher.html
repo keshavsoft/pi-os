@@ -1,0 +1,68 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Create and inspect the kiosk launcher · CareCall Raspberry Pi</title><style>
+:root{--ink:#172238;--muted:#53647b;--bg:#f3f6fa;--paper:#fff;--blue:#244b73;--line:#d7e0ea;--code:#101827}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:900px;margin:28px auto;padding:0 18px 48px}.page{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:28px}
+header{border-bottom:1px solid var(--line);padding-bottom:16px;margin:18px 0 22px}.eyebrow,.step{color:var(--muted);font-size:13px;font-weight:700;letter-spacing:.04em}
+h1{font-size:clamp(27px,4vw,36px);line-height:1.2;margin:6px 0;color:#173b61}h2{font-size:21px;margin:26px 0 8px;color:#244b73}
+p{margin:10px 0}.lead{font-size:18px;color:#43546a}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--code);color:#f3f6fb;padding:15px;border-radius:7px;line-height:1.55;font-size:14px;margin:12px 0}
+code{font-family:ui-monospace,Consolas,monospace;background:#edf1f5;padding:2px 5px;border-radius:4px}pre code{background:transparent;padding:0}
+.note{border-left:4px solid #8aa7c4;background:#f3f7fb;padding:12px 15px;margin:18px 0}.warning{border-left-color:#c58a28;background:#fff8e9}
+a{color:#1e568a;text-decoration:none;font-weight:650}a:hover{text-decoration:underline}nav{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--line);margin-top:28px;padding-top:18px}
+ul,ol{padding-left:24px}li{margin:5px 0}.muted{color:var(--muted);font-size:14px}
+@media(max-width:600px){.page{padding:18px 15px}nav{flex-direction:column}}
+</style></head><body><main><article class="page">
+<a href="index.html">← Documentation index</a><header><div class="eyebrow">KeshavSoft · CareCall Raspberry Pi · Guide 02</div><h1>Create and inspect the kiosk launcher</h1><p class="lead">This script reads the URL configuration, waits briefly for network readiness, starts Cage, and reopens Chromium if the browser exits.</p></header>
+<p class="step">PAGE 3 OF 6 · LAUNCHER SCRIPT</p>
+<h2>1. Create the launcher file</h2><pre><code>nano /home/pi/kiosk.sh</code></pre>
+<p>Paste the complete script below into nano. Keep the quotation marks and line breaks intact.</p>
+<pre><code>#!/usr/bin/env bash
+set -u
+
+CONFIG_FILE=&quot;/boot/firmware/kiosk.txt&quot;
+KIOSK_URL=&quot;&quot;
+
+# Read KIOSK_URL from the configuration file.
+if [ -f &quot;$CONFIG_FILE&quot; ]; then
+    CLEAN_URL=$(tr -d &#x27;\r&#x27; &lt; &quot;$CONFIG_FILE&quot; | grep -E &#x27;^KIOSK_URL=&#x27; | head -n 1 | cut -d &#x27;=&#x27; -f 2-)
+    [ -n &quot;$CLEAN_URL&quot; ] &amp;&amp; KIOSK_URL=&quot;$CLEAN_URL&quot;
+fi
+
+if [ -z &quot;$KIOSK_URL&quot; ]; then
+    echo &quot;KIOSK_URL is missing in $CONFIG_FILE&quot;
+    sleep 30
+    exit 1
+fi
+
+# Wait up to 60 seconds for the Pi to obtain an IP address.
+for i in $(seq 1 60); do
+    hostname -I | grep -q &#x27;[0-9]&#x27; &amp;&amp; break
+    sleep 1
+done
+
+# Start Cage and keep relaunching Chromium if it exits.
+exec cage -d -- bash -c &#x27;
+while true; do
+    chromium \
+        --kiosk \
+        --autoplay-policy=no-user-gesture-required \
+        --noerrdialogs \
+        --disable-infobars \
+        --no-first-run \
+        --disable-session-crashed-bubble \
+        --disable-features=Translate \
+        --check-for-update-interval=31536000 \
+        &quot;$1&quot;
+    sleep 3
+done
+&#x27; kiosk &quot;$KIOSK_URL&quot;
+</code></pre>
+<h2>2. Save and exit nano</h2><p>Press <code>Ctrl+O</code>, <code>Enter</code>, then <code>Ctrl+X</code>. If asked to save, press <code>Y</code>, then <code>Enter</code>. Wait for the normal shell prompt.</p>
+<h2>3. Inspect the saved launcher with cat</h2><p>This prints the script as text; it does not run it.</p><pre><code>cat /home/pi/kiosk.sh</code></pre>
+<p>Compare the saved file with the script above. Check the first line, configuration path, Chromium options, and final line.</p>
+<h2>4. Make it executable</h2><pre><code>chmod +x /home/pi/kiosk.sh</code></pre><p>This changes the file permission. It does not start the kiosk.</p>
+<h2>5. Check shell syntax</h2><pre><code>bash -n /home/pi/kiosk.sh
+echo $?</code></pre><p>An output of <code>0</code> means Bash found no syntax error. It does not launch Cage or Chromium and does not prove that the TV display works.</p>
+<div class="note warning"><strong>Do not run the launcher from an ordinary SSH terminal.</strong> The manual display test is performed later from the Pi’s local console while connected to the TV by HDMI.</div>
+<h2>Completion check</h2><ul><li>The saved file was inspected using <code>cat</code>.</li><li>The launcher is executable.</li><li><code>bash -n</code> returns exit status <code>0</code>.</li></ul><nav><a href="02-2-carecall-kiosk-url-configuration.html">← Previous page</a><a href="02-4-carecall-kiosk-manual-display-test.html">Next page →</a></nav></article></main></body></html>

@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CareCall Raspberry Pi — HDMI Sound Setup</title>
+<style>
+:root{--ink:#172033;--muted:#52627a;--bg:#f2f5fa;--panel:#fff;--code:#111827;--accent:#23456b;--ok:#e8f6ee;--okline:#258451;--warn:#fff4df;--warnline:#d99016}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:980px;margin:36px auto;padding:0 18px 48px}
+header,.section{background:var(--panel);border:1px solid #dce3ed;border-radius:18px;padding:28px;margin-bottom:18px}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.2;margin:0 0 10px}
+h2{font-size:23px;margin:0 0 14px}
+h3{font-size:18px;margin:22px 0 8px}
+.subtitle{color:var(--muted);font-size:18px}
+.note{padding:15px 18px;border-left:5px solid var(--okline);background:var(--ok);border-radius:10px;margin-top:20px}
+.warning{padding:15px 18px;border-left:5px solid var(--warnline);background:var(--warn);border-radius:10px;margin:14px 0}
+.step{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#e5f0fc;color:#18558c;font-weight:800;margin-right:8px}
+.codewrap{position:relative;margin:12px 0 18px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--code);color:#f8fafc;padding:20px 110px 20px 18px;border-radius:12px;margin:0;font:15px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace}
+.copy{position:absolute;right:12px;top:12px;border:0;border-radius:8px;background:#294866;color:white;padding:9px 14px;font-weight:700;cursor:pointer}
+.copy:hover{background:#19344f}
+kbd{background:#edf1f6;border:1px solid #d7dee8;border-radius:5px;padding:2px 7px;font-family:ui-monospace,monospace}
+table{width:100%;border-collapse:collapse;margin:14px 0}
+th,td{text-align:left;padding:11px;border-bottom:1px solid #e2e8f0;vertical-align:top}
+th{background:#f5f7fb}
+.small{color:var(--muted);font-size:14px}
+footer{color:var(--muted);text-align:center;padding:16px}
+@media(max-width:600px){header,.section{padding:20px}pre{padding-right:18px;padding-top:55px}.copy{top:9px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>CareCall Raspberry Pi — HDMI Sound Setup</h1>
+<div class="subtitle">A repeatable reference for selecting the TV's HDMI audio output</div>
+<div class="note"><strong>Confirmed result:</strong> Sound started coming through the TV after changing the Raspberry Pi audio output from <code>bcm2835 Headphones</code> to <code>vc4-hdmi</code> in <code>raspi-config</code>.</div>
+</header>
+
+<section class="section">
+<h2>1. What we found on this Raspberry Pi</h2>
+<p>The device is a <strong>Raspberry Pi 3 Model B Rev 1.2 (1 GB)</strong>. The playback-device listing showed two outputs:</p>
+<table>
+<thead><tr><th>ALSA card</th><th>Detected device</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td>Card 0</td><td><code>bcm2835 Headphones</code></td><td>3.5 mm analog audio jack</td></tr>
+<tr><td>Card 1</td><td><code>vc4-hdmi</code></td><td>HDMI audio to the connected TV</td></tr>
+</tbody>
+</table>
+<p>The 3.5 mm output was selected initially. The TV needed the HDMI output selected instead.</p>
+</section>
+
+<section class="section">
+<h2><span class="step">2</span>Inspect available playback devices</h2>
+<p>Connect to the Pi over SSH, then run this command:</p>
+<div class="codewrap"><pre id="cmd1">aplay -l</pre><button class="copy" onclick="copyCode('cmd1',this)">Copy</button></div>
+<p>In our session, the important entries appeared as:</p>
+<div class="codewrap"><pre id="sample">card 0: Headphones [bcm2835 Headphones], device 0: bcm2835 Headphones
+card 1: vc4hdmi [vc4-hdmi], device 0: MAI PCM i2s-hifi-0</pre><button class="copy" onclick="copyCode('sample',this)">Copy</button></div>
+<p class="small">Your exact device names or card numbers can differ. Read the output on the Pi you are configuring.</p>
+</section>
+
+<section class="section">
+<h2><span class="step">3</span>Select HDMI in raspi-config</h2>
+<p>Run:</p>
+<div class="codewrap"><pre id="cmd2">sudo raspi-config</pre><button class="copy" onclick="copyCode('cmd2',this)">Copy</button></div>
+<p>Follow this menu path, using the arrow keys and Enter:</p>
+<ol>
+<li>Choose <strong>1 System Options</strong>.</li>
+<li>Choose <strong>S2 Audio</strong> — “Select audio out through HDMI or 3.5mm jack”.</li>
+<li>The output-selection screen shows the available choices.</li>
+<li>Choose <strong>1 vc4-hdmi</strong> for sound through the TV's HDMI connection.</li>
+<li>Confirm with <strong>OK</strong> if prompted.</li>
+<li>Exit <code>raspi-config</code>.</li>
+</ol>
+<div class="warning"><strong>Important:</strong> Do not choose <code>0 bcm2835 Headphones</code> when the intended sound output is the TV over HDMI. That is the 3.5 mm audio output.</div>
+</section>
+
+<section class="section">
+<h2><span class="step">4</span>Test the result</h2>
+<p>Play the CareCall TV page or another known audio source and check that sound comes from the TV speakers.</p>
+<p><strong>In our setup, sound came through the TV immediately after selecting <code>vc4-hdmi</code>.</strong> That is the confirmed successful result for this Pi and TV connection.</p>
+</section>
+
+<section class="section">
+<h2>5. Notes from troubleshooting</h2>
+<ul>
+<li><code>wpctl</code> and <code>pactl</code> were not installed on this fresh OS installation.</li>
+<li><code>aplay</code> and <code>amixer</code> were available.</li>
+<li>We used <code>aplay -l</code> to identify the detected playback devices.</li>
+<li>We did not need to install an audio-control package or edit configuration files to fix this issue.</li>
+<li>The successful change was made through <code>raspi-config</code>, by selecting <code>vc4-hdmi</code>.</li>
+</ul>
+</section>
+
+<section class="section">
+<h2>Quick repeat checklist</h2>
+<ol>
+<li>Connect the Pi to the TV with HDMI.</li>
+<li>SSH into the Pi.</li>
+<li>Run <code>aplay -l</code> and confirm that an HDMI device is listed.</li>
+<li>Run <code>sudo raspi-config</code>.</li>
+<li>Open <strong>System Options → S2 Audio</strong>.</li>
+<li>Select <strong>vc4-hdmi</strong>, confirm, and exit.</li>
+<li>Play audio and verify sound from the TV.</li>
+</ol>
+<p class="small">This guide records the steps that worked in the CareCall Raspberry Pi session. If the HDMI device is not listed, or sound still does not work after selection, stop and inspect the actual device listing and TV connection before changing other settings.</p>
+</section>
+<footer>CareCall Raspberry Pi • HDMI audio reference</footer>
+</main>
+<script>
+function copyCode(id,button){
+  const text=document.getElementById(id).innerText;
+  navigator.clipboard.writeText(text).then(()=>{
+    const old=button.innerText;button.innerText='Copied!';
+    setTimeout(()=>button.innerText=old,1200);
+  }).catch(()=>{button.innerText='Copy failed';});
+}
+</script>
+</body>
+</html>

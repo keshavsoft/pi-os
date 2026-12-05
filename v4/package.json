@@ -1,0 +1,11 @@
+{
+  "name": "keshavsoft-pi-os-docs",
+  "version": "1.0.0",
+  "private": true,
+  "description": "CareCall Raspberry Pi setup documentation",
+  "homepage": "https://keshavsoft.github.io/pi-os/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/keshavsoft/pi-os.git"
+  }
+}

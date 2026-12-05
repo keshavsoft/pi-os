@@ -1,0 +1,35 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reboot, verify, and recover the kiosk · CareCall Raspberry Pi</title><style>
+:root{--ink:#172238;--muted:#53647b;--bg:#f3f6fa;--paper:#fff;--blue:#244b73;--line:#d7e0ea;--code:#101827}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:900px;margin:28px auto;padding:0 18px 48px}.page{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:28px}
+header{border-bottom:1px solid var(--line);padding-bottom:16px;margin:18px 0 22px}.eyebrow,.step{color:var(--muted);font-size:13px;font-weight:700;letter-spacing:.04em}
+h1{font-size:clamp(27px,4vw,36px);line-height:1.2;margin:6px 0;color:#173b61}h2{font-size:21px;margin:26px 0 8px;color:#244b73}
+p{margin:10px 0}.lead{font-size:18px;color:#43546a}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--code);color:#f3f6fb;padding:15px;border-radius:7px;line-height:1.55;font-size:14px;margin:12px 0}
+code{font-family:ui-monospace,Consolas,monospace;background:#edf1f5;padding:2px 5px;border-radius:4px}pre code{background:transparent;padding:0}
+.note{border-left:4px solid #8aa7c4;background:#f3f7fb;padding:12px 15px;margin:18px 0}.warning{border-left-color:#c58a28;background:#fff8e9}
+a{color:#1e568a;text-decoration:none;font-weight:650}a:hover{text-decoration:underline}nav{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--line);margin-top:28px;padding-top:18px}
+ul,ol{padding-left:24px}li{margin:5px 0}.muted{color:var(--muted);font-size:14px}
+@media(max-width:600px){.page{padding:18px 15px}nav{flex-direction:column}}
+</style></head><body><main><article class="page">
+<a href="index.html">← Documentation index</a><header><div class="eyebrow">KeshavSoft · CareCall Raspberry Pi · Guide 02</div><h1>Reboot, verify, and recover the kiosk</h1><p class="lead">Keep the destination address separate from the launcher so it can be changed without editing the script.</p></header>
+<p class="step">PAGE 6 OF 6 · REBOOT AND VERIFICATION</p>
+<h2>1. Reboot the Pi</h2><p>After configuring console auto-login and the tty1 profile block, reboot:</p><pre><code>sudo reboot</code></pre><p>The SSH connection closes while the Pi restarts. Wait for it to boot and observe the TV.</p>
+<h2>2. Expected startup sequence</h2><ol><li>Raspberry Pi OS boots.</li><li>The console logs in automatically as <code>pi</code>.</li><li>The local tty1 shell reads <code>~/.bash_profile</code>.</li><li>The tty1 condition starts <code>~/kiosk.sh</code>.</li><li>The launcher reads <code>/boot/firmware/kiosk.txt</code>.</li><li>Cage starts and Chromium opens the configured URL.</li></ol>
+<h2>3. Acceptance checklist</h2><ul><li>The Pi joins the intended network.</li><li>The TV receives picture over HDMI.</li><li>The CareCall URL opens automatically after reboot.</li><li>The page fills the screen without browser controls.</li><li>If Chromium exits, the launcher attempts to reopen it after a short delay.</li><li>A normal reboot returns to the kiosk without a manual click.</li></ul>
+<h2>4. Read-only recovery checks</h2><p>Connect over SSH and run the checks relevant to the symptom. These inspect state; they do not change configuration.</p><pre><code>command -v cage
+command -v chromium
+cat /boot/firmware/kiosk.txt
+cat ~/kiosk.sh
+bash -n ~/kiosk.sh
+cat ~/.bash_profile
+pgrep -a cage
+pgrep -a chromium
+sudo systemctl status getty@tty1.service
+journalctl -b -p warning</code></pre>
+<h2>5. Common symptoms</h2><ul><li><strong>No kiosk on TV:</strong> Check the URL file, launcher syntax, tty1 profile condition, and getty status. Inspect the exact local-console error.</li><li><strong>Wrong URL:</strong> Edit <code>/boot/firmware/kiosk.txt</code>, then inspect the saved value with <code>cat</code>.</li><li><strong>Kiosk starts in SSH:</strong> Recheck both the empty <code>WAYLAND_DISPLAY</code> check and the <code>/dev/tty1</code> test.</li><li><strong>Autostart traps the local console:</strong> Connect over SSH and temporarily comment out the kiosk block in <code>~/.bash_profile</code>, then reboot. Keep SSH enabled.</li><li><strong>Browser exits:</strong> Check <code>pgrep -a chromium</code> and inspect the local display for errors.</li></ul>
+<h2>6. Change the display URL later</h2><p>Edit only the configuration file, rather than changing the launcher:</p><pre><code>sudo nano /boot/firmware/kiosk.txt
+cat /boot/firmware/kiosk.txt</code></pre><p>After confirming the new <code>KIOSK_URL=</code> line, reboot to apply it.</p>
+<div class="note">The restart loop does not guarantee that every website, audio behavior, or network failure will recover automatically. Verify the real TV and network behavior after changes.</div>
+<h2>Working rule</h2><p>Complete one stage, inspect its saved result, and only then continue. Package installation, URL configuration, launcher creation, manual display testing, and automatic startup are separate stages. Do not skip the manual display test.</p><nav><a href="02-5-carecall-console-autologin-and-profile.html">← Previous page</a><a href="index.html">Back to index →</a></nav></article></main></body></html>

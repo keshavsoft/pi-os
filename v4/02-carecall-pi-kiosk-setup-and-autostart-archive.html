@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CareCall Raspberry Pi Kiosk — Remaining Setup Steps</title>
+<style>
+:root{--bg:#f3f6fa;--paper:#fff;--ink:#172235;--muted:#5d6c80;--line:#dce4ee;--blue:#1769aa;--bluebg:#eaf4ff;--green:#eaf8f0;--amber:#fff5df;--code:#111827}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,Segoe UI,Arial,sans-serif}
+header{background:linear-gradient(125deg,#10243d,#145a91);color:white;padding:42px max(22px,calc((100% - 980px)/2))}
+header small{color:#c5ddf3;letter-spacing:.12em;text-transform:uppercase;font-weight:700}
+h1{font-size:clamp(2rem,5vw,3rem);line-height:1.12;margin:.6rem 0}
+header p{max-width:760px;color:#e2edf8;margin:0}
+main{max-width:980px;margin:26px auto;padding:0 18px}
+.card,.step{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:20px 22px;margin:16px 0}
+h2{margin:0 0 10px;font-size:1.35rem}
+h3{margin:18px 0 6px;font-size:1.05rem}
+.note{padding:13px 15px;border-left:4px solid var(--blue);background:var(--bluebg);border-radius:8px;margin:12px 0}
+.warn{background:var(--amber);border-left-color:#d99a23}
+.good{background:var(--green);border-left-color:#36a56c}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--code);color:#edf3fb;padding:15px;border-radius:9px;overflow:auto;font:14px/1.55 ui-monospace,Consolas,monospace}
+code{font-family:ui-monospace,Consolas,monospace;background:#edf1f6;padding:.12em .32em;border-radius:4px}
+pre code{background:none;padding:0}
+.muted{color:var(--muted)}
+.stepnum{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#e7f2fc;color:#145c95;font-weight:800;margin-right:8px}
+.check label{display:block;margin:8px 0}
+a{color:var(--blue)}
+footer{max-width:980px;margin:0 auto 35px;padding:0 18px;color:var(--muted);font-size:14px}
+@media print{body{background:white}header{padding:24px;background:#17466d!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}.card,.step{break-inside:avoid;box-shadow:none}}
+
+.copy-row{display:flex;justify-content:flex-end;margin:10px 0 4px}
+.copy-btn{border:1px solid #45617f;background:#24364d;color:#f4f7fb;border-radius:7px;padding:7px 12px;font:600 13px system-ui;cursor:pointer}
+.copy-btn:hover{background:#315477}
+.copy-btn:focus{outline:2px solid #78baff;outline-offset:2px}
+.copy-btn.copied{background:#176b45;border-color:#2d9b69}
+.copy-status{position:fixed;right:18px;bottom:18px;background:#172235;color:white;padding:10px 14px;border-radius:9px;box-shadow:0 4px 18px #0003;opacity:0;transform:translateY(8px);transition:.18s;pointer-events:none}
+.copy-status.show{opacity:1;transform:translateY(0)}
+@media print{.copy-row,.copy-status{display:none}}
+</style>
+</head>
+<body>
+<header>
+<small>KeshavSoft · CareCall deployment notes</small>
+<h1>CareCall Raspberry Pi Kiosk</h1>
+<p>Remaining setup steps after Raspberry Pi OS Lite is installed, the Pi has booted, SSH works, and the operating system update has completed.</p>
+</header>
+<main>
+<section class="card">
+<h2>Our current starting point</h2>
+<ul>
+<li>Device: Raspberry Pi 3 Model B (as previously identified).</li>
+<li>Operating system: Raspberry Pi OS Lite, 32-bit.</li>
+<li>Login: SSH from Windows is working as <code>pi</code>; terminal prompt is <code>pi@pi:~ $</code>.</li>
+<li>OS update: <code>sudo apt update</code> and the upgrade have been completed.</li>
+<li>Goal: boot directly to the CareCall TV page without installing a full desktop environment.</li>
+</ul>
+<div class="note good"><strong><div class="callout" style="background:#eaf7ee;border:2px solid #39865b;border-radius:12px;padding:16px 18px;margin:16px 0">
+<strong>Session result (27 November 2026):</strong> Cage and Chromium were installed; the URL file and kiosk launcher were created; console auto-login and tty1 startup were configured; after reboot, Chromium opened the CareCall TV page successfully. The browser launch is confirmed working.
+</div>
+Important:</strong> This continuation is written for the Lite installation now in use. It does not repeat SD-card flashing, first boot, or SSH setup.</div>
+<div class="note warn"><strong>Guide correction:</strong> The earlier full guide contains a desktop-image selection in its flashing section. That does not match our actual installation. We selected Raspberry Pi OS Lite (32-bit), which is the intended no-desktop setup for this exercise.</div>
+</section>
+
+<section class="step">
+<h2><span class="stepnum">1</span>Install Cage and Chromium</h2>
+<p>Run in the Raspberry Pi SSH terminal:</p>
+<pre><code>sudo apt install -y cage chromium</code></pre>
+<p>After installation, verify both commands:</p>
+<pre><code>command -v cage
+command -v chromium</code></pre>
+<div class="note warn">If apt cannot locate either package, stop and share the exact error. Do not install a random browser package or download an untrusted binary.</div>
+<p class="muted">Cage provides a small Wayland kiosk environment. Chromium is the browser that will display the CareCall page.</p>
+</section>
+
+<section class="step">
+<h2><span class="stepnum">2</span>Check the Pi's network and clock</h2>
+<pre><code>hostname -I
+timedatectl</code></pre>
+<p>Confirm the Pi has an IP address and the clock/time zone are sensible. HTTPS websites can fail when the system clock is significantly wrong.</p>
+</section>
+
+<section class="step">
+<h2><span class="stepnum">3</span>Create the separate kiosk URL file</h2>
+<p>We keep the website address separate so it can be changed later without editing the launcher.</p>
+<pre><code>sudo mkdir -p /boot/firmware
+sudo nano /boot/firmware/kiosk.txt</code></pre>
+<p>Enter the following line (use the final URL you want the TV to show):</p>
+<pre><code>KIOSK_URL=https://appointment.keshavsoft.com/tv/</code></pre>
+<p><strong>Finish editing and return to the shell:</strong></p>
+<ol>
+<li>Press <code>Ctrl+O</code> (Write Out / save).</li>
+<li>When nano shows the file name, press <code>Enter</code> to confirm it.</li>
+<li>Press <code>Ctrl+X</code> to exit nano and return to the normal terminal prompt.</li>
+<li>If nano asks <em>“Save modified buffer?”</em>, press <code>Y</code>, then <code>Enter</code>. If it does not ask, the file was already saved.</li>
+</ol>
+<p>Only after you see the normal prompt again (for example, <code>pi@pi:~ $</code>), run the verification command below:</p>
+<pre><code>cat /boot/firmware/kiosk.txt</code></pre>
+</section>
+
+<section class="step">
+<h2><span class="stepnum">4</span>Create the kiosk launcher</h2>
+<pre><code>nano /home/pi/kiosk.sh</code></pre>
+<p>Paste the complete script:</p>
+<pre><code>#!/usr/bin/env bash
+set -u
+
+CONFIG_FILE="/boot/firmware/kiosk.txt"
+KIOSK_URL=""
+
+if [ -f "$CONFIG_FILE" ]; then
+    CLEAN_URL=$(tr -d '\\r' &lt; "$CONFIG_FILE" | grep -E '^KIOSK_URL=' | head -n 1 | cut -d '=' -f 2-)
+    [ -n "$CLEAN_URL" ] &amp;&amp; KIOSK_URL="$CLEAN_URL"
+fi
+
+if [ -z "$KIOSK_URL" ]; then
+    echo "KIOSK_URL is missing in $CONFIG_FILE"
+    sleep 30
+    exit 1
+fi
+
+# Wait up to 60 seconds for the Pi to obtain an IP address.
+for i in $(seq 1 60); do
+    hostname -I | grep -q '[0-9]' &amp;&amp; break
+    sleep 1
+done
+
+# Start Cage and keep relaunching Chromium if it exits.
+exec cage -d -- bash -c '
+    while true; do
+        chromium \
+            --kiosk \
+            --autoplay-policy=no-user-gesture-required \
+            --noerrdialogs \
+            --disable-infobars \
+            --no-first-run \
+            --disable-session-crashed-bubble \
+            --disable-features=Translate \
+            --check-for-update-interval=31536000 \
+            "$1"
+        sleep 3
+    done
+' kiosk "$KIOSK_URL"</code></pre>
+<p>Save and exit nano using the same key sequence above (<code>Ctrl+O</code>, <code>Enter</code>, <code>Ctrl+X</code>; if prompted, <code>Y</code>, <code>Enter</code>). You must return to the shell prompt before entering the next commands.</p>
+<p>Then make the launcher executable and check its syntax:</p>
+<pre><code>chmod +x /home/pi/kiosk.sh
+bash -n /home/pi/kiosk.sh
+echo $?</code></pre>
+<p>An output of <code>0</code> means no shell syntax error was found. It does not yet prove that the display works.</p>
+</section>
+
+<section class="step">
+<h2><span class="stepnum">5</span>Test the display manually before automatic startup</h2>
+<p>Do this only when the Pi is connected to the TV by HDMI and you can see the TV. From the Pi's local console (not an ordinary SSH terminal), log in as <code>pi</code> and run:</p>
+<pre><code>~/kiosk.sh</code></pre>
+<p>Expected result: Cage starts and Chromium opens the configured URL full-screen.</p>
+<div class="note warn">Do not configure automatic startup until this manual display test succeeds. If the screen stays blank or an error appears, stop and capture the exact error/output. We will diagnose that first.</div>
+</section>
+
+<section class="step">
+<h2><span class="stepnum">6</span>Enable console automatic login</h2>
+<p>After the manual display test succeeds, return to SSH and run:</p>
+<pre><code>sudo raspi-config</code></pre>
+<p>Find <strong>System Options → Boot / Auto Login</strong>, then choose the <strong>console with automatic login</strong> option for user <code>pi</code>. Do not select desktop autologin.</p>
+</section>
+
+<section class="step">
+<h2><span class="stepnum">7</span>Start the kiosk automatically on local tty1</h2>
+<p>First inspect the existing profile so we do not overwrite existing settings:</p>
+<pre><code>if [ -f ~/.bash_profile ]; then cat ~/.bash_profile; fi</code></pre>
+<p>Edit it:</p>
+<pre><code>nano ~/.bash_profile</code></pre>
+<p>Add this block at the end only if an equivalent block is not already present:</p>
+<pre><code># Start the CareCall kiosk only on the local tty1 auto-login.
+if [ -z "$WAYLAND_DISPLAY" ] &amp;&amp; [ "$(tty)" = "/dev/tty1" ]; then
+    exec "$HOME/kiosk.sh"
+fi</code></pre>
+<p>This condition starts the kiosk on the physical console login, not in the normal SSH session. Save and exit nano with <code>Ctrl+O</code>, <code>Enter</code>, <code>Ctrl+X</code>. If asked whether to save the modified buffer, press <code>Y</code>, then <code>Enter</code>.</p>
+</section>
+
+<section class="step">
+<h2><span class="stepnum">8</span>Reboot and verify</h2>
+<pre><code>sudo reboot</code></pre>
+<p>Expected sequence: Pi boots → console auto-login → <code>.bash_profile</code> starts <code>kiosk.sh</code> → Cage starts → Chromium opens the CareCall URL.</p>
+<div class="check">
+<strong>Acceptance checklist</strong>
+<label><input type="checkbox"> Cage and Chromium package commands are present.</label>
+<label><input type="checkbox"> Pi has network access and a correct clock.</label>
+<label><input type="checkbox"> The URL file contains the intended full URL.</label>
+<label><input type="checkbox"> The launcher passes <code>bash -n</code>.</label>
+<label><input type="checkbox"> Manual kiosk launch works on the HDMI display.</label>
+<label><input type="checkbox"> Reboot starts the kiosk without manual login.</label>
+<label><input type="checkbox"> Chromium returns if it exits unexpectedly.</label>
+</div>
+</section>
+
+<section class="step">
+<h2>Useful recovery checks</h2>
+<pre><code>command -v cage
+command -v chromium
+cat /boot/firmware/kiosk.txt
+bash -n ~/kiosk.sh
+cat ~/.bash_profile
+pgrep -a cage
+pgrep -a chromium
+sudo systemctl status getty@tty1.service
+journalctl -b -p warning</code></pre>
+<p>To change the displayed website later, edit only:</p>
+<pre><code>sudo nano /boot/firmware/kiosk.txt</code></pre>
+<p>Change the <code>KIOSK_URL=</code> line and reboot.</p>
+<div class="note warn">If automatic startup traps the local console in the kiosk, connect over SSH and temporarily comment out the kiosk block in <code>~/.bash_profile</code>, then reboot. Keep SSH enabled as the recovery route.</div>
+</section>
+
+<section class="card">
+<h2>Working rule for this setup</h2>
+<p>Complete one step, verify its result, and only then continue. Package installation, URL configuration, manual display testing, and automatic startup are separate stages. Do not skip the manual display test.</p>
+<p class="muted">Prepared as a continuation to the KeshavSoft Raspberry Pi OS guide. This document records the setup sequence and the checks used during the session. The successful browser launch was confirmed on the TV on 27 November 2026.</p>
+</section>
+</main>
+<footer>Save this HTML file for future reference. It can be opened in a browser or printed to PDF.</footer>
+
+<div id="copyStatus" class="copy-status" role="status" aria-live="polite"></div>
+<script>
+(() => {
+  const status = document.getElementById('copyStatus');
+  let statusTimer;
+  async function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(text);
+      return;
+    }
+    const area = document.createElement('textarea');
+    area.value = text;
+    area.style.position = 'fixed';
+    area.style.opacity = '0';
+    document.body.appendChild(area);
+    area.focus();
+    area.select();
+    const ok = document.execCommand('copy');
+    area.remove();
+    if (!ok) throw new Error('Clipboard access was blocked by this browser.');
+  }
+  document.querySelectorAll('pre').forEach(pre => {
+    const row = document.createElement('div');
+    row.className = 'copy-row';
+    const button = document.createElement('button');
+    button.className = 'copy-btn';
+    button.type = 'button';
+    button.textContent = 'Copy';
+    button.setAttribute('aria-label', 'Copy command block');
+    button.addEventListener('click', async () => {
+      const code = pre.querySelector('code');
+      const text = (code ? code.innerText : pre.innerText).replace(/\\n$/, '');
+      try {
+        await copyText(text);
+        button.textContent = 'Copied!';
+        button.classList.add('copied');
+        status.textContent = 'Copied to clipboard';
+        status.classList.add('show');
+        clearTimeout(statusTimer);
+        statusTimer = setTimeout(() => status.classList.remove('show'), 1600);
+        setTimeout(() => {
+          button.textContent = 'Copy';
+          button.classList.remove('copied');
+        }, 1600);
+      } catch (error) {
+        status.textContent = error.message;
+        status.classList.add('show');
+        clearTimeout(statusTimer);
+        statusTimer = setTimeout(() => status.classList.remove('show'), 2500);
+      }
+    });
+    pre.insertAdjacentElement('beforebegin', row);
+    row.appendChild(button);
+  });
+})();
+</script>
+</body>
+</html>

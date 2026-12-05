@@ -7,5 +7,6 @@
   "repository": {
     "type": "git",
     "url": "https://github.com/keshavsoft/pi-os.git"
-  }
+  },
+  "documentation": "https://keshavsoft.github.io/pi-os/"
 }

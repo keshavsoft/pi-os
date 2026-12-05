@@ -14,6 +14,7 @@ Open `index.html` in a browser. It links to the standalone HTML guides.
    - `02-6-carecall-kiosk-reboot-verification.html`
 3. `03-carecall-pi-telugu-font-installation.html` — Telugu font packages and font-cache refresh.
 4. `04-carecall-pi-hdmi-audio-output.html` — HDMI audio selection and TV sound testing.
+5. `05-carecall-pi-wifi-network-configuration.html` — Wi-Fi network management using `nmtui` and `nmcli`, DHCP, static IPv4, and verification.
 
 The previous combined kiosk guide is retained as `02-carecall-pi-kiosk-setup-and-autostart-archive.html` for reference only.
 
