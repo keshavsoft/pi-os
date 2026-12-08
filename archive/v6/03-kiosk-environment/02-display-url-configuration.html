@@ -1,0 +1,28 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Configure the CareCall display URL · CareCall Raspberry Pi</title><style>
+:root{--ink:#172238;--muted:#53647b;--bg:#f3f6fa;--paper:#fff;--blue:#244b73;--line:#d7e0ea;--code:#101827}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:900px;margin:28px auto;padding:0 18px 48px}.page{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:28px}
+header{border-bottom:1px solid var(--line);padding-bottom:16px;margin:18px 0 22px}.eyebrow,.step{color:var(--muted);font-size:13px;font-weight:700;letter-spacing:.04em}
+h1{font-size:clamp(27px,4vw,36px);line-height:1.2;margin:6px 0;color:#173b61}h2{font-size:21px;margin:26px 0 8px;color:#244b73}
+p{margin:10px 0}.lead{font-size:18px;color:#43546a}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--code);color:#f3f6fb;padding:15px;border-radius:7px;line-height:1.55;font-size:14px;margin:12px 0}
+code{font-family:ui-monospace,Consolas,monospace;background:#edf1f5;padding:2px 5px;border-radius:4px}pre code{background:transparent;padding:0}
+.note{border-left:4px solid #8aa7c4;background:#f3f7fb;padding:12px 15px;margin:18px 0}.warning{border-left-color:#c58a28;background:#fff8e9}
+a{color:#1e568a;text-decoration:none;font-weight:650}a:hover{text-decoration:underline}nav{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--line);margin-top:28px;padding-top:18px}
+ul,ol{padding-left:24px}li{margin:5px 0}.muted{color:var(--muted);font-size:14px}
+@media(max-width:600px){.page{padding:18px 15px}nav{flex-direction:column}}
+</style></head><body><main><article class="page">
+<a href="index.html">← Documentation index</a><header><div class="eyebrow">KeshavSoft · CareCall Raspberry Pi · Guide 02</div><h1>Configure the CareCall display URL</h1><p class="lead">Keep the destination address separate from the launcher so it can be changed without editing the script.</p></header>
+<p class="step">PAGE 2 OF 6 · URL CONFIGURATION</p>
+<h2>1. Create the configuration directory</h2><pre><code>sudo mkdir -p /boot/firmware</code></pre>
+<p>The launcher reads the display address from a separate text file. This lets you change the website without editing the launcher script.</p>
+<h2>2. Open the URL file</h2><pre><code>sudo nano /boot/firmware/kiosk.txt</code></pre>
+<p>Enter one line, using the final address intended for the TV:</p><pre><code>KIOSK_URL=https://appointment.keshavsoft.com/tv/</code></pre>
+<p>The value must be a complete URL, including <code>https://</code> and any required path. Do not surround it with quotation marks.</p>
+<h2>3. Save and exit nano</h2><ol><li>Press <code>Ctrl+O</code> to save.</li><li>Press <code>Enter</code> to confirm the filename.</li><li>Press <code>Ctrl+X</code> to exit.</li><li>If asked to save the modified buffer, press <code>Y</code>, then <code>Enter</code>.</li></ol>
+<p>Wait until nano closes and the normal shell prompt returns before entering another command.</p>
+<h2>4. Inspect the saved file</h2><p>Use <code>cat</code> to display the saved text. This is an inspection command; it does not execute the file.</p><pre><code>cat /boot/firmware/kiosk.txt</code></pre>
+<p>Confirm that the output contains the intended <code>KIOSK_URL=</code> line and that the address is correct. If not, edit and inspect again.</p>
+<div class="note"><strong>Why cat?</strong> It verifies what was actually saved to disk, rather than what was merely typed into the editor.</div>
+<h2>Completion check</h2><ul><li>The file exists.</li><li>It contains the intended complete URL.</li><li>The line begins with <code>KIOSK_URL=</code>.</li></ul><nav><a href="01-packages-and-prechecks.html">← Previous page</a><a href="03-kiosk-launcher.html">Next page →</a></nav></article></main></body></html>
