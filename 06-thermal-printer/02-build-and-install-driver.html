@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>02 · Build &amp; Install Driver | SHREYANS SR588</title>
+<style>
+:root{--ink:#182438;--muted:#64748b;--line:#dbe3ec;--blue:#173b61;--pale:#f3f7fb}
+*{box-sizing:border-box}body{margin:0;background:var(--pale);color:var(--ink);font:16px/1.68 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:920px;margin:28px auto;padding:0 16px 50px}.shell{background:#fff;border:1px solid var(--line);border-radius:16px;padding:clamp(20px,4vw,36px)}
+nav{display:flex;flex-wrap:wrap;gap:14px;border-bottom:1px solid var(--line);padding:0 0 12px;margin-bottom:20px;font-size:14px}a{color:#205987}nav a{text-decoration:none;font-weight:650}
+h1{font-size:clamp(24px,4vw,34px);margin:6px 0 10px;color:var(--blue)}h2{font-size:21px;margin:26px 0 8px;border-bottom:1px solid var(--line);padding-bottom:6px}
+pre{background:#111b2b;color:#f1f5fc;padding:14px 16px;border-radius:9px;overflow-x:auto;font:14px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace}
+code{background:#edf1f6;padding:2px 5px;border-radius:4px;font-family:ui-monospace,SFMono-Regular,Consolas,monospace}pre code{background:none;padding:0}
+.good{background:#eaf7f0;border-left:4px solid #299463;padding:13px 15px;border-radius:9px;margin:14px 0}
+.pager{display:flex;justify-content:space-between;margin-top:28px;padding-top:16px;border-top:1px solid var(--line);font-size:14px;font-weight:650}
+</style>
+</head>
+<body><main><div class="shell">
+<nav>
+  <a href="../index.html">Handbook Home</a>
+  <a href="./index.html">Chapter 06</a>
+  <a href="./01-prerequisites-and-cups.html">← Prerequisites</a>
+  <a href="./03-add-and-verify-printer.html">Next: Add Queue →</a>
+</nav>
+<h1>02 · Build &amp; Install the Raster Driver</h1>
+<p>Download the driver source, compile the <code>rastertozj</code> filter, and install the 58 mm PPD definition manually.</p>
+
+<h2>Download the driver source</h2>
+<pre><code>cd ~
+git clone https://github.com/Babuperumana/pos80-thermal-printer-linux.git
+cd ~/pos80-thermal-printer-linux</code></pre>
+
+<h2>Build the raster filter</h2>
+<pre><code>make
+ls -l rastertozj</code></pre>
+<div class="good">Expected: a file named <code>rastertozj</code> is listed. Do not continue if <code>make</code> reports an error.</div>
+
+<h2>Install the filter and 58 mm PPD</h2>
+<pre><code>sudo install -o root -g root -m 755 rastertozj \
+  /usr/lib/cups/filter/rastertozj
+
+sudo install -o root -g root -m 644 ppd/pos58.ppd \
+  /usr/share/ppd/pos58.ppd</code></pre>
+<p>Confirm both files are present:</p>
+<pre><code>ls -l /usr/lib/cups/filter/rastertozj
+ls -l /usr/share/ppd/pos58.ppd</code></pre>
+
+<h2>Restart CUPS</h2>
+<pre><code>sudo systemctl restart cups</code></pre>
+
+<div class="pager">
+  <a href="./01-prerequisites-and-cups.html">← 01 · Prerequisites &amp; CUPS</a>
+  <a href="./03-add-and-verify-printer.html">03 · Add &amp; Verify Printer →</a>
+</div>
+</div></main></body></html>

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>03 · Add &amp; Verify Printer Queue | SHREYANS SR588</title>
+<style>
+:root{--ink:#182438;--muted:#64748b;--line:#dbe3ec;--blue:#173b61;--pale:#f3f7fb}
+*{box-sizing:border-box}body{margin:0;background:var(--pale);color:var(--ink);font:16px/1.68 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:920px;margin:28px auto;padding:0 16px 50px}.shell{background:#fff;border:1px solid var(--line);border-radius:16px;padding:clamp(20px,4vw,36px)}
+nav{display:flex;flex-wrap:wrap;gap:14px;border-bottom:1px solid var(--line);padding:0 0 12px;margin-bottom:20px;font-size:14px}a{color:#205987}nav a{text-decoration:none;font-weight:650}
+h1{font-size:clamp(24px,4vw,34px);margin:6px 0 10px;color:var(--blue)}h2{font-size:21px;margin:26px 0 8px;border-bottom:1px solid var(--line);padding-bottom:6px}
+pre{background:#111b2b;color:#f1f5fc;padding:14px 16px;border-radius:9px;overflow-x:auto;font:14px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace}
+code{background:#edf1f6;padding:2px 5px;border-radius:4px;font-family:ui-monospace,SFMono-Regular,Consolas,monospace}pre code{background:none;padding:0}
+.caution{background:#fff6e4;border-left:4px solid #d49a27;padding:13px 15px;border-radius:9px;margin:14px 0}
+.good{background:#eaf7f0;border-left:4px solid #299463;padding:13px 15px;border-radius:9px;margin:14px 0}
+.pager{display:flex;justify-content:space-between;margin-top:28px;padding-top:16px;border-top:1px solid var(--line);font-size:14px;font-weight:650}
+</style>
+</head>
+<body><main><div class="shell">
+<nav>
+  <a href="../index.html">Handbook Home</a>
+  <a href="./index.html">Chapter 06</a>
+  <a href="./02-build-and-install-driver.html">← Build Driver</a>
+  <a href="./04-pos-app-and-troubleshooting.html">Next: POS &amp; Troubleshooting →</a>
+</nav>
+<h1>03 · Add &amp; Verify the Printer Queue</h1>
+<p>Detect the printer's exact USB URI, register the <code>SR588-GRAPHICS</code> queue, and confirm printing with a CUPS test page.</p>
+
+<h2>Find the printer's USB device URI</h2>
+<pre><code>lpinfo -v | grep -i usb</code></pre>
+<p>Example from our working setup:</p>
+<pre><code>usb://SR588/Printer?serial=000000000004</code></pre>
+<div class="caution"><strong>Important:</strong> Use the exact URI shown on your own Ubuntu system.</div>
+
+<h2>Add and enable the graphics queue</h2>
+<pre><code>sudo lpadmin -p SR588-GRAPHICS -E \
+  -v 'usb://SR588/Printer?serial=000000000004' \
+  -P /usr/share/ppd/pos58.ppd
+
+sudo cupsenable SR588-GRAPHICS
+sudo cupsaccept SR588-GRAPHICS</code></pre>
+
+<h2>Verify the queue and print a test page</h2>
+<pre><code>lpstat -t
+lp -d SR588-GRAPHICS /usr/share/cups/data/testprint
+lpstat -t</code></pre>
+<div class="good"><strong>Success condition:</strong> The CUPS test page prints and Telugu text from the browser prints legibly on the SR588.</div>
+
+<div class="pager">
+  <a href="./02-build-and-install-driver.html">← 02 · Build &amp; Install Driver</a>
+  <a href="./04-pos-app-and-troubleshooting.html">04 · POS &amp; Troubleshooting →</a>
+</div>
+</div></main></body></html>

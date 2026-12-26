@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chapter 06 · Thermal Printer (SHREYANS SR588) | KeshavSoft</title>
+<style>
+:root{--ink:#182438;--muted:#64748b;--line:#dbe3ec;--blue:#173b61;--blue2:#245b86;--pale:#f3f7fb;--soft:#edf4fa;--green:#16734b}
+*{box-sizing:border-box}body{margin:0;background:var(--pale);color:var(--ink);font:16px/1.7 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1040px;margin:30px auto;padding:0 18px 60px}.shell{background:#fff;border:1px solid var(--line);border-radius:18px;padding:30px}
+nav{display:flex;flex-wrap:wrap;gap:14px;border-bottom:1px solid var(--line);padding:0 0 14px;margin-bottom:22px;font-size:14px}a{color:#205987}nav a{text-decoration:none;font-weight:650}
+.hero{background:var(--blue);color:#fff;border-radius:14px;padding:28px 32px}.eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#c9d9e9;font-weight:800}.hero h1{font-size:clamp(26px,4vw,40px);line-height:1.15;margin:8px 0}.hero p{color:#e2edf7;margin:8px 0 0;max-width:760px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:20px}.card{display:block;border:1px solid var(--line);border-radius:12px;padding:18px;background:#fff;text-decoration:none;color:inherit}.card:hover{border-color:var(--blue2);background:var(--soft)}
+.tag{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.08em;color:var(--blue2);background:#edf4fa;border-radius:99px;padding:3px 9px;margin-bottom:8px}.card h3{margin:0 0 6px;color:var(--blue)}.card p{color:var(--muted);margin:0;font-size:14.5px}
+.callout{background:#eaf7f0;border:1px solid #b9e4ce;border-left:4px solid var(--green);border-radius:10px;padding:15px 18px;margin:20px 0}
+@media(max-width:760px){.shell{padding:16px}.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body><main><div class="shell">
+<nav>
+  <a href="../index.html">← Handbook Home</a>
+  <a href="./01-prerequisites-and-cups.html">01 Prerequisites &amp; CUPS</a>
+  <a href="./02-build-and-install-driver.html">02 Build Driver</a>
+  <a href="./03-add-and-verify-printer.html">03 Add &amp; Test Queue</a>
+  <a href="./04-pos-app-and-troubleshooting.html">04 POS &amp; Troubleshooting</a>
+</nav>
+<header class="hero">
+  <div class="eyebrow">Chapter 06 · Print · SHREYANS SR588 (58 mm)</div>
+  <h1>Ubuntu Thermal Printer Setup</h1>
+  <p>A step-by-step story to take a fresh Ubuntu system, build the raster graphics driver, register the <code>SR588-GRAPHICS</code> CUPS queue, and print Telugu cleanly from a browser.</p>
+</header>
+<div class="callout"><strong>Target result:</strong> One CUPS printer queue named <code>SR588-GRAPHICS</code>. Telugu is printed as page graphics through the 58 mm raster filter — never as raw text.</div>
+<div class="grid">
+  <a class="card" href="./01-prerequisites-and-cups.html">
+    <span class="tag">STEP 01 · PREPARE</span>
+    <h3>Prerequisites &amp; CUPS →</h3>
+    <p>Update Ubuntu, install build tools and CUPS headers, and start the printing service.</p>
+  </a>
+  <a class="card" href="./02-build-and-install-driver.html">
+    <span class="tag">STEP 02 · BUILD</span>
+    <h3>Build &amp; Install Driver →</h3>
+    <p>Clone the driver source, compile <code>rastertozj</code>, install the 58 mm PPD, and restart CUPS.</p>
+  </a>
+  <a class="card" href="./03-add-and-verify-printer.html">
+    <span class="tag">STEP 03 · CONNECT</span>
+    <h3>Add &amp; Verify Printer Queue →</h3>
+    <p>Find the USB URI, create <code>SR588-GRAPHICS</code>, verify status, and print a test page.</p>
+  </a>
+  <a class="card" href="./04-pos-app-and-troubleshooting.html">
+    <span class="tag">STEP 04 · OPERATE</span>
+    <h3>POS App &amp; Troubleshooting →</h3>
+    <p>Browser print settings, common mistakes to avoid, and diagnostic commands.</p>
+  </a>
+</div>
+</div></main></body></html>

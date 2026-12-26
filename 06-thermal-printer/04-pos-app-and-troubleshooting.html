@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>04 · POS App &amp; Troubleshooting | SHREYANS SR588</title>
+<style>
+:root{--ink:#182438;--muted:#64748b;--line:#dbe3ec;--blue:#173b61;--pale:#f3f7fb}
+*{box-sizing:border-box}body{margin:0;background:var(--pale);color:var(--ink);font:16px/1.68 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:920px;margin:28px auto;padding:0 16px 50px}.shell{background:#fff;border:1px solid var(--line);border-radius:16px;padding:clamp(20px,4vw,36px)}
+nav{display:flex;flex-wrap:wrap;gap:14px;border-bottom:1px solid var(--line);padding:0 0 12px;margin-bottom:20px;font-size:14px}a{color:#205987}nav a{text-decoration:none;font-weight:650}
+h1{font-size:clamp(24px,4vw,34px);margin:6px 0 10px;color:var(--blue)}h2{font-size:21px;margin:26px 0 8px;border-bottom:1px solid var(--line);padding-bottom:6px}
+pre{background:#111b2b;color:#f1f5fc;padding:14px 16px;border-radius:9px;overflow-x:auto;font:14px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace}
+code{background:#edf1f6;padding:2px 5px;border-radius:4px;font-family:ui-monospace,SFMono-Regular,Consolas,monospace}pre code{background:none;padding:0}
+li{margin:7px 0}
+.pager{display:flex;justify-content:space-between;margin-top:28px;padding-top:16px;border-top:1px solid var(--line);font-size:14px;font-weight:650}
+</style>
+</head>
+<body><main><div class="shell">
+<nav>
+  <a href="../index.html">Handbook Home</a>
+  <a href="./index.html">Chapter 06</a>
+  <a href="./03-add-and-verify-printer.html">← Add Queue</a>
+</nav>
+<h1>04 · POS Browser App &amp; Troubleshooting</h1>
+
+<h2>For the POS browser application</h2>
+<ul>
+  <li>Choose <code>SR588-GRAPHICS</code> as the print destination.</li>
+  <li>Use the 58 mm paper setting where the browser offers a suitable paper-size option.</li>
+  <li>Test the actual receipt layout and adjust print CSS after the driver is verified.</li>
+</ul>
+
+<h2>Important notes — avoid these mistakes</h2>
+<ul>
+  <li><strong>Do not create a raw queue for browser printing.</strong> Raw queues pass plain text, not browser page graphics.</li>
+  <li><strong>Do not run <code>sudo ./install.sh</code>.</strong> Its automated path may pick an 80 mm configuration.</li>
+  <li><strong>Do not use the 80 mm PPD.</strong> The SR588 is 58 mm — always use <code>ppd/pos58.ppd</code>.</li>
+  <li><strong>Do not add an automatic cutter command.</strong> This SR588 has a manual metal tear-off edge.</li>
+</ul>
+
+<h2>If something does not work</h2>
+<pre><code>lpinfo -v
+lpstat -t
+systemctl status cups --no-pager
+sudo journalctl -u cups --no-pager -n 80</code></pre>
+<p>If the printer is paused, re-enable it:</p>
+<pre><code>sudo cupsenable SR588-GRAPHICS
+sudo cupsaccept SR588-GRAPHICS</code></pre>
+
+<div class="pager">
+  <a href="./03-add-and-verify-printer.html">← 03 · Add &amp; Verify Printer</a>
+  <a href="../index.html">Back to Handbook Home →</a>
+</div>
+</div></main></body></html>

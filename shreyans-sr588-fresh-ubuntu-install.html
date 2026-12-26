@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fresh Ubuntu Installation — SHREYANS SR588 Graphics Driver</title>
+<style>
+:root{--ink:#182235;--muted:#5d687a;--line:#dce3ec;--soft:#f3f6fa;--blue:#1459a6;--green:#176b45;--amber:#805400}
+*{box-sizing:border-box}body{margin:0;background:#edf1f6;color:var(--ink);font:16px/1.62 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+main{max-width:900px;margin:28px auto;padding:0 16px 42px}.doc{background:#fff;border:1px solid var(--line);border-radius:14px;padding:clamp(22px,4vw,42px)}
+h1{font-size:clamp(28px,4vw,39px);line-height:1.15;margin:8px 0 12px}h2{font-size:22px;margin:30px 0 8px;padding-bottom:7px;border-bottom:1px solid var(--line)}
+p{margin:9px 0}.sub{color:var(--muted);font-size:18px}.tag{display:inline-block;padding:4px 10px;border-radius:20px;background:#eaf2ff;color:#174d8c;font-size:12px;font-weight:700}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#111b2b;color:#f1f5fc;padding:15px;border-radius:9px;font:14px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;margin:12px 0}
+code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;background:#edf1f6;padding:2px 5px;border-radius:4px}pre code{background:none;padding:0}
+.note,.good,.caution{padding:13px 15px;border-radius:9px;margin:14px 0}.note{background:var(--soft);border-left:4px solid #8292a8}.good{background:#eaf7f0;border-left:4px solid #299463}.caution{background:#fff6e4;border-left:4px solid #d49a27}
+a{color:var(--blue)}li{margin:6px 0}.step{font-weight:700;color:#26364f}.small{color:var(--muted);font-size:14px}
+@media print{body{background:#fff}.doc{border:0;padding:0}main{margin:0;max-width:none}pre{break-inside:avoid}h2{break-after:avoid}.note,.good,.caution{break-inside:avoid}}
+</style>
+</head>
+<body><main><article class="doc">
+<span class="tag">FRESH UBUNTU INSTALLATION</span> <span class="tag">SHREYANS SR588 · 58 mm</span>
+<h1>Install the Graphics Printing Driver</h1>
+<p class="sub">Start with a newly installed Ubuntu system. Follow these steps in order to install CUPS, build the raster filter, add the printer, and print Telugu from a browser.</p>
+
+<div class="good"><strong>Target result</strong><br>One CUPS printer queue named <code>SR588-GRAPHICS</code>. Use this queue for normal Chromium/browser printing. Telugu is printed as page graphics, not as raw text.</div>
+
+<h2>Before you begin</h2>
+<ul>
+<li>Ubuntu is installed and you can log in to an account with <code>sudo</code> permission.</li>
+<li>The computer has an internet connection.</li>
+<li>The SHREYANS SR588 printer is powered on and connected by USB.</li>
+<li>Keep the printer's USB cable connected during the printer-detection step.</li>
+</ul>
+<p class="small">These instructions are for the Ubuntu x86-64 computer used in our test. The generic POS-58/ZJ-58 driver is not a manufacturer-issued SHREYANS driver; we confirmed compatibility by successfully printing Telugu through it.</p>
+
+<h2>Step 1 — Update Ubuntu and install all required packages</h2>
+<p>Open Terminal and run:</p>
+<pre><code>sudo apt update
+sudo apt install -y git cups cups-client build-essential libcups2-dev libcupsimage2-dev</code></pre>
+<p>This installs:</p>
+<ul>
+<li><code>git</code> — downloads the driver source from GitHub.</li>
+<li><code>cups</code> and <code>cups-client</code> — printing service and commands such as <code>lp</code>, <code>lpadmin</code>, and <code>lpstat</code>.</li>
+<li><code>build-essential</code> — compiler and build tools needed to compile the filter.</li>
+<li><code>libcups2-dev</code> and <code>libcupsimage2-dev</code> — CUPS development headers and libraries needed to build the filter.</li>
+</ul>
+
+<h2>Step 2 — Enable and start the CUPS service</h2>
+<pre><code>sudo systemctl enable --now cups</code></pre>
+<p>Verify that CUPS is running:</p>
+<pre><code>systemctl status cups --no-pager</code></pre>
+<p>Look for <code>active (running)</code>. Press <code>q</code> if the status view remains open.</p>
+
+<h2>Step 3 — Download the driver source</h2>
+<p>Clone the project we used:</p>
+<pre><code>cd ~
+git clone https://github.com/Babuperumana/pos80-thermal-printer-linux.git
+cd ~/pos80-thermal-printer-linux</code></pre>
+<p>All remaining build commands in the next step must be run from this project directory.</p>
+
+<h2>Step 4 — Build the raster filter</h2>
+<pre><code>make</code></pre>
+<p>After a successful build, check that the executable exists:</p>
+<pre><code>ls -l rastertozj</code></pre>
+<div class="good">Expected: a file named <code>rastertozj</code> is listed. Do not continue if <code>make</code> reports an error; resolve that first.</div>
+
+<h2>Step 5 — Install the raster filter and 58 mm printer definition</h2>
+<p>Still inside <code>~/pos80-thermal-printer-linux</code>, run these commands:</p>
+<pre><code>sudo install -o root -g root -m 755 rastertozj \
+  /usr/lib/cups/filter/rastertozj
+
+sudo install -o root -g root -m 644 ppd/pos58.ppd \
+  /usr/share/ppd/pos58.ppd</code></pre>
+<p>The first command installs the CUPS raster-to-ESC/POS filter. The second installs the 58 mm PPD (printer description) file.</p>
+<p>Confirm both files are present:</p>
+<pre><code>ls -l /usr/lib/cups/filter/rastertozj
+ls -l /usr/share/ppd/pos58.ppd</code></pre>
+
+<h2>Step 6 — Restart CUPS</h2>
+<pre><code>sudo systemctl restart cups</code></pre>
+
+<h2>Step 7 — Find the printer's USB device URI</h2>
+<p>With the SR588 switched on and connected by USB, run:</p>
+<pre><code>lpinfo -v | grep -i usb</code></pre>
+<p>In our working setup, the URI was:</p>
+<pre><code>usb://SR588/Printer?serial=000000000004</code></pre>
+<div class="caution"><strong>Important:</strong> use the exact URI shown on your own Ubuntu system. If it differs from the example above, copy your detected URI into Step 8.</div>
+
+<h2>Step 8 — Add the graphics printer queue</h2>
+<p>For the URI observed in our setup, run:</p>
+<pre><code>sudo lpadmin -p SR588-GRAPHICS -E \
+  -v 'usb://SR588/Printer?serial=000000000004' \
+  -P /usr/share/ppd/pos58.ppd</code></pre>
+<p>If Step 7 showed a different URI, replace only the URI inside the single quotes. Keep the queue name and PPD path unchanged.</p>
+<p>Enable the queue and allow it to accept jobs:</p>
+<pre><code>sudo cupsenable SR588-GRAPHICS
+sudo cupsaccept SR588-GRAPHICS</code></pre>
+
+<h2>Step 9 — Verify that the queue exists</h2>
+<pre><code>lpstat -t</code></pre>
+<p>Confirm that <code>SR588-GRAPHICS</code> is listed and enabled. If Ubuntu reports that the printer is idle, that is a normal ready state.</p>
+
+<h2>Step 10 — Print a CUPS graphics test page</h2>
+<pre><code>lp -d SR588-GRAPHICS /usr/share/cups/data/testprint</code></pre>
+<p>Check the job and printer status:</p>
+<pre><code>lpstat -t</code></pre>
+<p>After this test, print a Telugu sample from the browser-based application and select <code>SR588-GRAPHICS</code> as the printer.</p>
+
+<div class="good"><strong>Success condition</strong><br>The CUPS test page prints, and the browser's Telugu text prints legibly on the SR588. This confirms the graphics queue and raster filter are working.</div>
+
+<h2>For the POS browser application</h2>
+<ul>
+<li>Choose <code>SR588-GRAPHICS</code> as the print destination.</li>
+<li>Use the 58 mm paper setting where the browser offers a suitable paper-size option.</li>
+<li>Test the actual receipt layout; adjust its print CSS after the driver has been verified.</li>
+</ul>
+
+<h2>Important notes — avoid these mistakes</h2>
+<ul>
+<li><strong>Do not create a raw queue for browser printing.</strong> The earlier raw queue passed plain text successfully, but it did not convert normal browser print pages into printer graphics.</li>
+<li><strong>Do not run the repository's <code>sudo ./install.sh</code> for this setup.</strong> Its automated path may select a device and 80 mm configuration. We are deliberately installing the 58 mm PPD and creating our own named queue.</li>
+<li><strong>Do not use the 80 mm PPD.</strong> This printer is the 58 mm SR588; use <code>ppd/pos58.ppd</code>.</li>
+<li><strong>Do not add an automatic cutter command.</strong> This SR588 has a manual metal tear-off edge. Tear the receipt manually after printing.</li>
+<li>The generic PPD/filter has been tested with this printer in our session, but it is not an official SHREYANS driver package.</li>
+</ul>
+
+<h2>If something does not work</h2>
+<p>Run these commands and keep their output for troubleshooting:</p>
+<pre><code>lpinfo -v
+lpstat -t
+systemctl status cups --no-pager
+sudo journalctl -u cups --no-pager -n 80</code></pre>
+<p>For a printer that is paused, try:</p>
+<pre><code>sudo cupsenable SR588-GRAPHICS
+sudo cupsaccept SR588-GRAPHICS</code></pre>
+
+<p class="small" style="border-top:1px solid #dce3ec;padding-top:16px;margin-top:28px"><strong>KeshavSoft · Ubuntu POS printer setup</strong><br>Fresh-install procedure based on the SR588 graphics-printing setup that successfully printed Telugu. Keep this guide and repeat it before proceeding to kiosk configuration.</p>
+</article></main></body></html>
